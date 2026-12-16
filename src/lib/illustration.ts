@@ -14,14 +14,14 @@ export type IllustrationSlot = {
 };
 
 export const ILLUSTRATION_SLOTS: readonly IllustrationSlot[] = [
-  { start: "07:00", end: "09:00", image: "/maya/reveil.svg", label: "Réveil" },
-  { start: "09:00", end: "12:00", image: "/maya/sieste_dos.svg", label: "Sieste" },
-  { start: "12:00", end: "14:00", image: "/maya/forme.svg", label: "En pleine forme" },
-  { start: "14:00", end: "18:00", image: "/maya/sieste_panier.svg", label: "Sieste" },
-  { start: "18:00", end: "19:00", image: "/maya/grognon.svg", label: "Grognon" },
-  { start: "19:00", end: "22:00", image: "/maya/sieste_soir.svg", label: "Sieste" },
-  { start: "22:00", end: "01:30", image: "/maya/active_nuit.svg", label: "Active" },
-  { start: "01:30", end: "07:00", image: "/maya/nuit.svg", label: "Nuit" },
+  { start: "07:00", end: "09:00", image: "/maya/reveil.svg", label: "Princesse au réveil" },
+  { start: "09:00", end: "12:00", image: "/maya/sieste_dos.svg", label: "Petite fleur endormie" },
+  { start: "12:00", end: "14:00", image: "/maya/forme.svg", label: "Rayon de soleil" },
+  { start: "14:00", end: "18:00", image: "/maya/sieste_panier.svg", label: "Douillette dans son nid" },
+  { start: "18:00", end: "19:00", image: "/maya/grognon.svg", label: "Princesse boudeuse" },
+  { start: "19:00", end: "22:00", image: "/maya/sieste_soir.svg", label: "Petit cœur au repos" },
+  { start: "22:00", end: "01:30", image: "/maya/active_nuit.svg", label: "Petite fée de minuit" },
+  { start: "01:30", end: "07:00", image: "/maya/nuit.svg", label: "Au pays des rêves" },
 ];
 
 /** Converts "HH:MM" to minutes since midnight. */

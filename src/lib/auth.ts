@@ -37,8 +37,16 @@ export async function verifyLoginCode(email: string, code: string): Promise<stri
 export async function saveFirstName(input: string): Promise<string | null> {
   const firstName = normalizeFirstName(input);
   if (!firstName) return FIRST_NAME_MESSAGES.empty;
-  const { error } = await supabase.auth.updateUser({ data: { first_name: firstName } });
-  return error ? FIRST_NAME_MESSAGES.saveFailed : null;
+  const { data, error } = await supabase.auth.updateUser({ data: { first_name: firstName } });
+  if (error) return FIRST_NAME_MESSAGES.saveFailed;
+
+  // Copy it to member rows so other members see it ("✓ Maman"). RLS lets each
+  // member update only their own first_name; no row yet (not a member) is fine.
+  const { error: memberError } = await supabase
+    .from("member")
+    .update({ first_name: firstName })
+    .eq("user_id", data.user.id);
+  return memberError ? FIRST_NAME_MESSAGES.saveFailed : null;
 }
 
 export async function signOut(): Promise<void> {
