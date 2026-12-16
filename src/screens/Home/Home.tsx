@@ -1,8 +1,10 @@
+import { useEffect } from "react";
 import { Link } from "react-router";
 import { MayaIllustration } from "../../components/MayaIllustration/MayaIllustration";
 import { MealList } from "../../components/MealList/MealList";
 import { CAT_MESSAGES, formatCatAge } from "../../lib/cat";
 import { formatClock, formatToday } from "../../lib/dateTime";
+import { prefetchEmergencyInfo } from "../../lib/emergency";
 import { readFirstName } from "../../lib/firstName";
 import { formatGreeting } from "../../lib/greeting";
 import { getSlotAt } from "../../lib/illustration";
@@ -20,6 +22,12 @@ export function Home() {
   const slot = getSlotAt(now);
   const cat = myCat.status === "ready" ? myCat.cat : null;
   const age = cat ? formatCatAge(cat.birth_date, now) : null;
+  const catId = cat?.id;
+
+  // Loads the Urgence page in advance, so it opens at once if it is ever needed.
+  useEffect(() => {
+    if (catId) prefetchEmergencyInfo();
+  }, [catId]);
 
   return (
     <main className={styles.page}>
@@ -30,7 +38,7 @@ export function Home() {
             {formatToday(now)} · <time>{formatClock(now)}</time>
           </p>
         </div>
-        <Link className={styles.emergency} to="/emergency">
+        <Link className={styles.emergency} to="/emergency" viewTransition>
           Urgence
         </Link>
       </header>

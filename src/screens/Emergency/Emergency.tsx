@@ -5,12 +5,13 @@ import {
   EMERGENCY_MESSAGES,
   addressLines,
   directionsLinks,
-  fetchEmergencyInfo,
   formatAgeLines,
   formatAllergies,
   formatIdentity,
   formatLongDate,
   formatWeight,
+  loadEmergencyInfo,
+  readCachedEmergencyInfo,
   telHref,
   type EmergencyInfo,
 } from "../../lib/emergency";
@@ -25,16 +26,21 @@ type State =
 /** Urgence: call the vet, get directions, and Maya's key facts to give over the phone. */
 export function Emergency() {
   const now = useNow();
-  const [state, setState] = useState<State>({ status: "loading" });
+  // Usually already loaded by Accueil (prefetch): shown at once, then refreshed.
+  const [state, setState] = useState<State>(() => {
+    const cached = readCachedEmergencyInfo();
+    return cached === undefined ? { status: "loading" } : { status: "ready", info: cached };
+  });
 
   useEffect(() => {
     let cancelled = false;
-    fetchEmergencyInfo(new Date())
+    loadEmergencyInfo()
       .then((info) => {
         if (!cancelled) setState({ status: "ready", info });
       })
       .catch(() => {
-        if (!cancelled) setState({ status: "error" });
+        // Keep showing the last loaded page if the refresh fails (e.g. weak signal at the vet).
+        if (!cancelled) setState((previous) => (previous.status === "ready" ? previous : { status: "error" }));
       });
     return () => {
       cancelled = true;

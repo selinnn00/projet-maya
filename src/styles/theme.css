@@ -63,3 +63,19 @@ img {
   display: block;
   max-width: 100%;
 }
+
+/* Soft cross-fade between pages (links with viewTransition). Browsers without
+   View Transitions (older iPhones) simply switch pages, as before. */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 180ms;
+  animation-timing-function: ease-out;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none;
+  }
+}

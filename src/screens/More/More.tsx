@@ -15,14 +15,14 @@ export function More() {
       <h1 className={styles.title}>Plus</h1>
 
       <nav className={styles.card}>
-        <Link className={styles.row} to="/feeding">
+        <Link className={styles.row} viewTransition to="/feeding">
           Alimentation <span className={styles.chevron}>›</span>
         </Link>
-        <Link className={styles.row} to="/settings">
+        <Link className={styles.row} viewTransition to="/settings">
           Réglages <span className={styles.chevron}>›</span>
         </Link>
         {isAdmin && (
-          <Link className={styles.row} to="/members">
+          <Link className={styles.row} viewTransition to="/members">
             Membres <span className={styles.chevron}>›</span>
           </Link>
         )}

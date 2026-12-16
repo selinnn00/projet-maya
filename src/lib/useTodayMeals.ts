@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
+import { CACHE_KEYS, readCache, writeCache } from "./cache";
 import { dayBounds, fetchTodayMeals, subscribeToMeals, type TodayMeal } from "./meals";
 
 export type TodayMealsState =
@@ -9,10 +10,15 @@ export type TodayMealsState =
 /**
  * Today's meals, kept up to date: reloaded when someone checks a meal (Realtime),
  * when the app comes back to the screen, and at midnight (new day).
+ * Coming back to Accueil shows the last loaded list at once, then refreshes it.
  */
 export function useTodayMeals(catId: string, myUserId: string, now: Date) {
   const dayStart = dayBounds(now).start.getTime();
-  const [state, setState] = useState<TodayMealsState>({ status: "loading" });
+  const cacheKey = CACHE_KEYS.todayMeals(catId, dayStart);
+  const [state, setState] = useState<TodayMealsState>(() => {
+    const cached = readCache<TodayMeal[]>(cacheKey);
+    return cached ? { status: "ready", meals: cached } : { status: "loading" };
+  });
   const [version, setVersion] = useState(0);
   const reload = useCallback(() => setVersion((value) => value + 1), []);
 
@@ -20,6 +26,7 @@ export function useTodayMeals(catId: string, myUserId: string, now: Date) {
     let cancelled = false;
     fetchTodayMeals(catId, myUserId, new Date(dayStart))
       .then((meals) => {
+        writeCache(cacheKey, meals);
         if (!cancelled) setState({ status: "ready", meals });
       })
       .catch(() => {
@@ -29,7 +36,7 @@ export function useTodayMeals(catId: string, myUserId: string, now: Date) {
     return () => {
       cancelled = true;
     };
-  }, [catId, myUserId, dayStart, version]);
+  }, [catId, myUserId, dayStart, cacheKey, version]);
 
   useEffect(() => subscribeToMeals(catId, reload), [catId, reload]);
 
