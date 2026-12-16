@@ -17,12 +17,6 @@
   color: var(--color-primary-dark);
 }
 
-.account {
-  margin: 0;
-  color: var(--color-muted);
-  overflow-wrap: anywhere;
-}
-
 .signOutButton {
   min-height: 48px;
   padding: 0 var(--space-6);
