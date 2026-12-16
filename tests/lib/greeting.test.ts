@@ -10,15 +10,17 @@ function at(time: string): Date {
 
 describe("getGreeting", () => {
   it.each([
-    ["04:59", "Bonne nuit"],
-    ["05:00", "Bonjour"],
+    ["23:59", "Bonsoir"],
+    ["00:00", "Encore debout"],
+    ["04:59", "Encore debout"],
+    ["05:00", "Déjà debout"],
+    ["07:59", "Déjà debout"],
+    ["08:00", "Bonjour"],
     ["11:59", "Bonjour"],
     ["12:00", "Bon après-midi"],
     ["17:59", "Bon après-midi"],
     ["18:00", "Bonsoir"],
-    ["21:59", "Bonsoir"],
-    ["22:00", "Bonne nuit"],
-    ["00:00", "Bonne nuit"],
+    ["22:30", "Bonsoir"],
   ])("at %s says %s", (time, greeting) => {
     expect(getGreeting(at(time))).toBe(greeting);
   });
@@ -30,7 +32,16 @@ describe("formatGreeting", () => {
   });
 
   it("works without a first name", () => {
-    expect(formatGreeting(at("08:00"), null)).toBe("Bonjour\u00a0!");
+    expect(formatGreeting(at("09:00"), null)).toBe("Bonjour\u00a0!");
+  });
+
+  it("cheers the early birds", () => {
+    expect(formatGreeting(at("06:30"), "Selin")).toBe("Déjà debout, Selin\u00a0!");
+  });
+
+  it("asks a question late at night", () => {
+    expect(formatGreeting(at("00:30"), "Selin")).toBe("Encore debout, Selin\u00a0?");
+    expect(formatGreeting(at("02:00"), null)).toBe("Encore debout\u00a0?");
   });
 });
 

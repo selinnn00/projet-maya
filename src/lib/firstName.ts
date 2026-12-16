@@ -1,6 +1,6 @@
-// First name shown in greetings. For now it lives in the user's own auth
-// metadata (user_metadata.first_name); it will be copied to member.first_name
-// once that table exists, so other members can see it.
+// First name shown in greetings. It lives in the user's own auth metadata
+// (user_metadata.first_name) and is copied to member.first_name, which other
+// members read (e.g. "✓ Maman" on a checked meal).
 
 export const FIRST_NAME_MAX_LENGTH = 30;
 
