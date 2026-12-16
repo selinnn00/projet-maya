@@ -30,8 +30,8 @@ export function toMinutes(time: string): number {
   return hours * 60 + minutes;
 }
 
-/** True if the minute of the day falls inside the slot. */
-export function isInSlot(minuteOfDay: number, slot: IllustrationSlot): boolean {
+/** True if the minute of the day falls inside the slot [start, end). */
+export function isInSlot(minuteOfDay: number, slot: { start: string; end: string }): boolean {
   const start = toMinutes(slot.start);
   const end = toMinutes(slot.end);
   if (start < end) return minuteOfDay >= start && minuteOfDay < end;
