@@ -16,11 +16,15 @@ export type Database = {
     Tables: {
       cat: {
         Row: {
+          allergies: string | null
           birth_date: string | null
+          breed: string | null
           created_at: string
           id: string
           illustration_url: string | null
+          microchipped: boolean | null
           name: string
+          neutered: boolean | null
           owner_id: string
           vet_address: string | null
           vet_name: string | null
@@ -28,22 +32,30 @@ export type Database = {
         }
         ComputedFields: never
         Insert: {
+          allergies?: string | null
           birth_date?: string | null
+          breed?: string | null
           created_at?: string
           id?: string
           illustration_url?: string | null
+          microchipped?: boolean | null
           name: string
+          neutered?: boolean | null
           owner_id: string
           vet_address?: string | null
           vet_name?: string | null
           vet_phone?: string | null
         }
         Update: {
+          allergies?: string | null
           birth_date?: string | null
+          breed?: string | null
           created_at?: string
           id?: string
           illustration_url?: string | null
+          microchipped?: boolean | null
           name?: string
+          neutered?: boolean | null
           owner_id?: string
           vet_address?: string | null
           vet_name?: string | null

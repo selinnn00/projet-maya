@@ -1,0 +1,56 @@
+/* Pink pill track; the round white knob slides from left to right. */
+.track {
+  position: relative;
+  height: 60px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--color-primary);
+  border-radius: 999px;
+  overflow: hidden;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.label {
+  padding-left: 52px;
+  color: var(--color-on-primary);
+  font-weight: 800;
+  pointer-events: none;
+}
+
+.knob {
+  position: absolute;
+  top: 6px;
+  left: 6px;
+  width: 48px;
+  height: 48px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  background: var(--color-surface);
+  border: none;
+  border-radius: 999px;
+  color: var(--color-primary);
+  cursor: grab;
+  /* The finger drags the knob instead of scrolling the page. */
+  touch-action: none;
+  transition: transform 0.25s ease;
+}
+
+/* Follows the finger without delay; springs back when released. */
+.dragging {
+  cursor: grabbing;
+  transition: none;
+}
+
+.knob:focus-visible {
+  outline: 3px solid var(--color-primary-dark);
+  outline-offset: 2px;
+}
+
+.icon {
+  width: 24px;
+  height: 24px;
+}
