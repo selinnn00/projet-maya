@@ -3,7 +3,7 @@ import { FIRST_NAME_MESSAGES, normalizeFirstName } from "./firstName";
 import { supabase } from "./supabase";
 
 /** Length of the code sent by email (Supabase: Auth > Email OTP length). */
-export const LOGIN_CODE_LENGTH = 6;
+export const LOGIN_CODE_LENGTH = 8;
 
 /**
  * Emails a one-time login code. Only invited users get one (sign-ups are off).
