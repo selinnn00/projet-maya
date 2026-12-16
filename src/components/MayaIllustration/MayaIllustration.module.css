@@ -1,0 +1,6 @@
+.illustration {
+  width: 100%;
+  max-width: 280px;
+  aspect-ratio: 220 / 170;
+  margin: 0 auto;
+}
