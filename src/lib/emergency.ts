@@ -1,6 +1,7 @@
 // Urgence page: vet contact, directions and Maya's key facts, read from the database.
 // The vet's phone number lives only in the database (protected by RLS), never in the code.
 
+import { CACHE_KEYS, readCache, writeCache } from "./cache";
 import { formatCatAge } from "./cat";
 import { supabase } from "./supabase";
 
@@ -111,6 +112,26 @@ export async function fetchEmergencyInfo(now: Date): Promise<EmergencyInfo | nul
       endDate: t.end_date,
     })),
   };
+}
+
+/** Loads the Urgence page data and keeps it in memory for the next visit. */
+export async function loadEmergencyInfo(): Promise<EmergencyInfo | null> {
+  const info = await fetchEmergencyInfo(new Date());
+  writeCache(CACHE_KEYS.emergency, info);
+  return info;
+}
+
+/** The last loaded Urgence data; undefined if it was never loaded in this session. */
+export function readCachedEmergencyInfo(): EmergencyInfo | null | undefined {
+  return readCache<EmergencyInfo | null>(CACHE_KEYS.emergency);
+}
+
+/**
+ * Loads the Urgence page ahead of time (called from Accueil), so it opens at once.
+ * Errors are ignored: the page loads again on its own when opened.
+ */
+export function prefetchEmergencyInfo(): void {
+  loadEmergencyInfo().catch(() => {});
 }
 
 /** "tel:+32497645747" from "+32 497 64 57 47"; null if there is no number to dial. */

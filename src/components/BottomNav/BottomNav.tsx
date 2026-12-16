@@ -53,6 +53,7 @@ export function BottomNav() {
           key={tab.to}
           to={tab.to}
           end={tab.to === "/"}
+          viewTransition
           className={({ isActive }) => (isActive ? `${styles.tab} ${styles.active}` : styles.tab)}
         >
           <svg

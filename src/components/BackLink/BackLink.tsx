@@ -9,7 +9,7 @@ type Props = {
 /** "‹ Retour" in a small rounded frame, for screens without the bottom tab bar. */
 export function BackLink({ to }: Props) {
   return (
-    <Link className={styles.back} to={to}>
+    <Link className={styles.back} to={to} viewTransition>
       ‹ Retour
     </Link>
   );

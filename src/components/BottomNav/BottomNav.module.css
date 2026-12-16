@@ -9,6 +9,8 @@
   padding: var(--space-1) var(--space-2) calc(env(safe-area-inset-bottom) + var(--space-1));
   background: var(--color-surface);
   border-top: 1px solid var(--color-border);
+  /* Stays still while the page above it fades. */
+  view-transition-name: bottom-nav;
 }
 
 .tab {
