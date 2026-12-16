@@ -1,0 +1,196 @@
+import { useEffect, useState } from "react";
+import { BackLink } from "../../components/BackLink/BackLink";
+import { SlideToCall } from "../../components/SlideToCall/SlideToCall";
+import {
+  EMERGENCY_MESSAGES,
+  addressLines,
+  directionsLinks,
+  fetchEmergencyInfo,
+  formatAgeLines,
+  formatAllergies,
+  formatIdentity,
+  formatLongDate,
+  formatWeight,
+  telHref,
+  type EmergencyInfo,
+} from "../../lib/emergency";
+import { useNow } from "../../lib/useNow";
+import styles from "./Emergency.module.css";
+
+type State =
+  | { status: "loading" }
+  | { status: "error" }
+  | { status: "ready"; info: EmergencyInfo | null };
+
+/** Urgence: call the vet, get directions, and Maya's key facts to give over the phone. */
+export function Emergency() {
+  const now = useNow();
+  const [state, setState] = useState<State>({ status: "loading" });
+
+  useEffect(() => {
+    let cancelled = false;
+    fetchEmergencyInfo(new Date())
+      .then((info) => {
+        if (!cancelled) setState({ status: "ready", info });
+      })
+      .catch(() => {
+        if (!cancelled) setState({ status: "error" });
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  return (
+    <main className={styles.page}>
+      <BackLink to="/" />
+      <h1 className={styles.title}>Urgence</h1>
+
+      {state.status === "loading" && <p className={styles.muted}>Chargement…</p>}
+      {state.status === "error" && (
+        <p className={styles.error} role="alert">
+          {EMERGENCY_MESSAGES.loadFailed}
+        </p>
+      )}
+      {state.status === "ready" && !state.info && <p className={styles.muted}>{EMERGENCY_MESSAGES.noAccess}</p>}
+      {state.status === "ready" && state.info && <EmergencyContent info={state.info} now={now} />}
+    </main>
+  );
+}
+
+function EmergencyContent({ info, now }: { info: EmergencyInfo; now: Date }) {
+  const callHref = telHref(info.vetPhone);
+  const directions = info.vetAddress ? directionsLinks(info.vetAddress) : null;
+  const ageLines = formatAgeLines(info.birthDate, now);
+  const identity = formatIdentity(info.neutered, info.microchipped);
+
+  return (
+    <>
+      <section className={styles.card} aria-labelledby="vet-title">
+        <p className={styles.kicker}>Vétérinaire</p>
+        {info.vetName ? (
+          <h2 id="vet-title" className={styles.name}>
+            {info.vetName}
+          </h2>
+        ) : (
+          <h2 id="vet-title" className={styles.muted}>
+            {EMERGENCY_MESSAGES.noVet}
+          </h2>
+        )}
+        {info.vetAddress && (
+          <address className={styles.address}>
+            {addressLines(info.vetAddress).map((line) => (
+              <span key={line}>{line}</span>
+            ))}
+          </address>
+        )}
+        {info.vetPhone && <p className={styles.phone}>{info.vetPhone}</p>}
+        {callHref && (
+          <SlideToCall
+            href={callHref}
+            label="Glisser pour appeler"
+            accessibleLabel={`Appeler ${info.vetName ?? "la vétérinaire"}`}
+          />
+        )}
+      </section>
+
+      {directions && (
+        <section className={styles.card} aria-labelledby="directions-title">
+          <h2 id="directions-title" className={styles.cardTitle}>
+            Itinéraire
+          </h2>
+          <div className={styles.directions}>
+            <a className={styles.mapLink} href={directions.google} target="_blank" rel="noopener noreferrer">
+              Google Maps
+            </a>
+            <a className={styles.mapLink} href={directions.waze} target="_blank" rel="noopener noreferrer">
+              Waze
+            </a>
+            <a className={styles.mapLink} href={directions.apple} target="_blank" rel="noopener noreferrer">
+              Plans
+            </a>
+          </div>
+        </section>
+      )}
+
+      <section className={styles.card} aria-labelledby="cat-title">
+        <h2 id="cat-title" className={styles.cardTitle}>
+          Fiche de {info.catName}
+        </h2>
+        <dl className={styles.facts}>
+          {info.breed && (
+            <div className={styles.fact}>
+              <dt>Race</dt>
+              <dd>{info.breed}</dd>
+            </div>
+          )}
+          {ageLines && (
+            <div className={styles.fact}>
+              <dt>Âge</dt>
+              <dd>
+                {ageLines.age && <span className={styles.value}>{ageLines.age}</span>}
+                <span className={styles.detail}>{ageLines.born}</span>
+              </dd>
+            </div>
+          )}
+          <div className={styles.fact}>
+            <dt>Poids</dt>
+            <dd>
+              {info.lastWeight ? (
+                <>
+                  <span className={styles.value}>{formatWeight(info.lastWeight.kg)}</span>
+                  <span className={styles.detail}>pesée le {formatLongDate(info.lastWeight.on)}</span>
+                </>
+              ) : (
+                "Pas encore de pesée"
+              )}
+            </dd>
+          </div>
+          {identity && (
+            <div className={styles.fact}>
+              <dt>Identité</dt>
+              <dd>{identity}</dd>
+            </div>
+          )}
+          <div className={styles.fact}>
+            <dt>Vaccins</dt>
+            <dd>
+              {info.lastVaccine ? (
+                <>
+                  <span className={styles.value}>Dernier le {formatLongDate(info.lastVaccine.on)}</span>
+                  {info.lastVaccine.nextDate && (
+                    <span className={styles.detail}>
+                      Prochain rappel le {formatLongDate(info.lastVaccine.nextDate)}
+                    </span>
+                  )}
+                </>
+              ) : (
+                "Aucun vaccin enregistré"
+              )}
+            </dd>
+          </div>
+          <div className={styles.fact}>
+            <dt>Allergies</dt>
+            <dd>{formatAllergies(info.allergies)}</dd>
+          </div>
+          <div className={styles.fact}>
+            <dt>Traitement</dt>
+            <dd>
+              {info.treatments.length === 0 ? (
+                "Aucun traitement en cours"
+              ) : (
+                <ul className={styles.treatments}>
+                  {info.treatments.map((t) => (
+                    <li key={`${t.medication}-${t.endDate}`}>
+                      {t.medication}, {t.dose}, {t.schedule} (jusqu'au {formatLongDate(t.endDate)})
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </dd>
+          </div>
+        </dl>
+      </section>
+    </>
+  );
+}

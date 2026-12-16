@@ -1,0 +1,145 @@
+/* Full screen without the bottom nav: "‹ Retour" brings back to Accueil. */
+.page {
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  padding: calc(env(safe-area-inset-top) + var(--space-4)) var(--space-4)
+    calc(env(safe-area-inset-bottom) + var(--space-6));
+}
+
+.title {
+  margin: 0;
+  font-size: 1.75rem;
+  font-weight: 800;
+  color: var(--color-primary-dark);
+}
+
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: var(--space-4);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+}
+
+.kicker {
+  margin: 0;
+  color: var(--color-muted);
+  font-size: 0.875rem;
+  font-weight: 700;
+}
+
+.name {
+  margin: 0;
+  font-size: 1.375rem;
+  font-weight: 800;
+  color: var(--color-primary-dark);
+}
+
+.cardTitle {
+  margin: 0;
+  font-size: 1.125rem;
+  font-weight: 800;
+  color: var(--color-primary-dark);
+}
+
+/* One line per part of the address (clinic, street, town). */
+.address {
+  display: flex;
+  flex-direction: column;
+  font-style: normal;
+}
+
+.phone {
+  margin: 0 0 var(--space-2);
+  font-size: 1.125rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.muted {
+  margin: 0;
+  color: var(--color-muted);
+  font-size: 1rem;
+  font-weight: 600;
+}
+
+.error {
+  margin: 0;
+  color: var(--color-danger);
+  font-weight: 700;
+}
+
+/* Three equal buttons side by side. */
+.directions {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: var(--space-2);
+}
+
+.mapLink {
+  min-height: 48px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0 var(--space-2);
+  background: var(--color-surface);
+  border: 1.5px solid var(--color-primary);
+  border-radius: var(--radius-sm);
+  color: var(--color-primary-dark);
+  font-weight: 800;
+  text-align: center;
+  text-decoration: none;
+}
+
+.mapLink:active {
+  background: var(--color-bg);
+}
+
+.facts {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+}
+
+/* Label on the left, value on the right; thin line between rows. */
+.fact {
+  display: grid;
+  grid-template-columns: 6.5rem 1fr;
+  gap: var(--space-3);
+  padding: var(--space-2) 0;
+  border-top: 1px solid var(--color-border);
+}
+
+.fact:first-child {
+  border-top: none;
+}
+
+.fact dt {
+  color: var(--color-muted);
+  font-weight: 700;
+}
+
+.fact dd {
+  margin: 0;
+  font-weight: 600;
+}
+
+/* Main value, then a smaller grey line below (birth date, weighing date). */
+.value,
+.detail {
+  display: block;
+}
+
+.detail {
+  color: var(--color-muted);
+  font-size: 0.875rem;
+}
+
+.treatments {
+  margin: 0;
+  padding-left: var(--space-4);
+}

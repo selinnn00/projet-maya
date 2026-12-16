@@ -1,4 +1,4 @@
-import { Link } from "react-router";
+import { BackLink } from "../../components/BackLink/BackLink";
 import { MayaIllustration } from "../../components/MayaIllustration/MayaIllustration";
 import styles from "./ComingSoon.module.css";
 
@@ -12,11 +12,7 @@ type Props = {
 export function ComingSoon({ title, backTo }: Props) {
   return (
     <main className={styles.page}>
-      {backTo && (
-        <Link className={styles.back} to={backTo}>
-          ‹ Retour
-        </Link>
-      )}
+      {backTo && <BackLink to={backTo} />}
       <div className={styles.content}>
         <MayaIllustration />
         <h1 className={styles.title}>{title}</h1>
