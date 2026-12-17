@@ -13,6 +13,13 @@ export function writeCache<T>(key: string, value: T): void {
   store.set(key, value);
 }
 
+/** Forgets every value whose key starts with `prefix` (e.g. "meals:" after a plan change). */
+export function forgetCache(prefix: string): void {
+  for (const key of [...store.keys()]) {
+    if (key.startsWith(prefix)) store.delete(key);
+  }
+}
+
 /** Forgets everything (sign-out or another account). */
 export function clearCache(): void {
   store.clear();
