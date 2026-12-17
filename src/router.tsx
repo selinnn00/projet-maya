@@ -4,6 +4,7 @@ import { AppLayout } from "./components/AppLayout/AppLayout";
 import { RequireSession } from "./components/RequireSession/RequireSession";
 import { ComingSoon } from "./screens/ComingSoon/ComingSoon";
 import { Emergency } from "./screens/Emergency/Emergency";
+import { Feeding } from "./screens/Feeding/Feeding";
 import { Home } from "./screens/Home/Home";
 import { Login } from "./screens/Login/Login";
 import { More } from "./screens/More/More";
@@ -37,7 +38,7 @@ export const router = createBrowserRouter([
   },
   // Screens without the tab bar, with a back link.
   { path: "/emergency", element: signedIn(<Emergency />) },
-  { path: "/feeding", element: signedIn(<ComingSoon title="Alimentation" backTo="/more" />) },
+  { path: "/feeding", element: signedIn(<Feeding />) },
   { path: "/settings", element: signedIn(<ComingSoon title="Réglages" backTo="/more" />) },
   { path: "/members", element: signedIn(<ComingSoon title="Membres" backTo="/more" />) },
   { path: "*", element: <Navigate to="/" replace /> },

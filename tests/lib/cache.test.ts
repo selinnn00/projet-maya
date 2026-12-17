@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it } from "vitest";
-import { CACHE_KEYS, clearCache, readCache, writeCache } from "../../src/lib/cache";
+import { CACHE_KEYS, clearCache, forgetCache, readCache, writeCache } from "../../src/lib/cache";
 
 describe("cache", () => {
   beforeEach(() => clearCache());
@@ -17,6 +17,16 @@ describe("cache", () => {
   it("keeps null as a real value (not a member of any cat)", () => {
     writeCache("my-cat", null);
     expect(readCache("my-cat")).toBeNull();
+  });
+
+  it("forgets only the keys with a given prefix", () => {
+    writeCache("meals:cat-1:100", []);
+    writeCache("meals:cat-1:200", []);
+    writeCache("my-cat", { name: "Maya" });
+    forgetCache("meals:");
+    expect(readCache("meals:cat-1:100")).toBeUndefined();
+    expect(readCache("meals:cat-1:200")).toBeUndefined();
+    expect(readCache("my-cat")).toEqual({ name: "Maya" });
   });
 
   it("forgets everything when cleared", () => {
