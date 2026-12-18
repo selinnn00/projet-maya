@@ -1,0 +1,35 @@
+/* "Prévoir le prochain": a 44 px high row, the whole line can be tapped. */
+.toggle {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-height: 44px;
+  color: var(--color-text);
+  font-weight: 700;
+}
+
+.checkbox {
+  flex-shrink: 0;
+  width: 24px;
+  height: 24px;
+  margin: 0;
+  accent-color: var(--color-primary);
+}
+
+/* Editing only, under "Enregistrer": discreet red; a second tap confirms. */
+.remove {
+  min-height: 48px;
+  background: none;
+  border: 1.5px solid var(--color-danger);
+  border-radius: 999px;
+  color: var(--color-danger);
+  font-weight: 800;
+}
+
+.remove:active {
+  background: var(--color-danger-bg);
+}
+
+.remove:disabled {
+  opacity: 0.6;
+}
