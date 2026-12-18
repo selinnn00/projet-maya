@@ -116,7 +116,7 @@
 }
 
 .by {
-  color: var(--color-success);
+  color: var(--color-muted-rose);
   font-size: 0.8125rem;
   font-weight: 700;
 }
