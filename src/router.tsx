@@ -8,6 +8,7 @@ import { Feeding } from "./screens/Feeding/Feeding";
 import { Home } from "./screens/Home/Home";
 import { Login } from "./screens/Login/Login";
 import { More } from "./screens/More/More";
+import { Stock } from "./screens/Stock/Stock";
 import { Welcome } from "./screens/Welcome/Welcome";
 
 function signedIn(element: ReactNode) {
@@ -31,7 +32,7 @@ export const router = createBrowserRouter([
     children: [
       { index: true, element: <Home /> },
       { path: "agenda", element: <ComingSoon title="Agenda" /> },
-      { path: "stock", element: <ComingSoon title="Stocks" /> },
+      { path: "stock", element: <Stock /> },
       { path: "health", element: <ComingSoon title="Santé" /> },
       { path: "more", element: <More /> },
     ],

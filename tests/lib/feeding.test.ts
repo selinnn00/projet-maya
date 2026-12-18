@@ -97,6 +97,7 @@ describe("validateMeal", () => {
 
   it("catches typos that are far too large", () => {
     expect(validateMeal("07:00", 1000, "g")).toBe(FEEDING_MESSAGES.quantityTooHigh);
+    expect(validateMeal("07:00", 7.5, "g")).toBe(FEEDING_MESSAGES.gramsWhole);
     expect(validateMeal("12:00", 5, "pouch")).toBe(FEEDING_MESSAGES.quantityTooHigh);
   });
 });

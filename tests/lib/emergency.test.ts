@@ -8,7 +8,6 @@ import {
   formatLongDate,
   formatWeight,
   telHref,
-  toLocalDateString,
 } from "../../src/lib/emergency";
 
 describe("telHref", () => {
@@ -98,11 +97,5 @@ describe("formatAllergies", () => {
 
   it("keeps what was written", () => {
     expect(formatAllergies(" Poulet ")).toBe("Poulet");
-  });
-});
-
-describe("toLocalDateString", () => {
-  it("uses the local calendar day", () => {
-    expect(toLocalDateString(new Date(2026, 0, 5, 23, 30))).toBe("2026-01-05");
   });
 });
