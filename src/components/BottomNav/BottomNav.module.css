@@ -1,0 +1,45 @@
+.nav {
+  position: fixed;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  z-index: 10;
+  display: flex;
+  justify-content: space-around;
+  padding: var(--space-1) var(--space-2) calc(env(safe-area-inset-bottom) + var(--space-1));
+  background: var(--color-surface);
+  border-top: 1px solid var(--color-border);
+  /* Stays still while the page above it fades. */
+  view-transition-name: bottom-nav;
+}
+
+.tab {
+  flex: 1;
+  min-height: 52px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  color: var(--color-muted);
+  font-size: 0.75rem;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.tab:active {
+  color: var(--color-primary-dark);
+}
+
+.active {
+  color: var(--color-primary);
+}
+
+.icon {
+  width: 24px;
+  height: 24px;
+}
+
+.active .icon circle {
+  fill: currentColor;
+}
