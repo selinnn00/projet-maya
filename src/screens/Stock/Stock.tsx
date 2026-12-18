@@ -130,47 +130,83 @@ type CardProps = {
   onEditReserve: () => void;
 };
 
-/** How long the open package lasts: "5 jours · jusqu'au 23 décembre", or why there is no count. */
-function daysText(food: FoodStock): string {
+/** How long the open package lasts, on two lines: "5 jours" / "jusqu'au 23 décembre". */
+function daysLines(food: FoodStock): { main: string; sub: string | null } {
   const { status } = food;
-  if (!status.known) return "";
-  if (status.daysLeft === null) return "Plus au menu pour l'instant";
-  if (status.shortToday) return "Pas assez pour aujourd'hui";
-  if (!status.openDaysLeft) return food.reserveCount > 0 ? "Nouveau paquet demain" : "Plus rien pour demain";
-  return `${formatDaysLeft(status.openDaysLeft)} · ${formatEndDate(status.openEndDate ?? "")}`;
+  if (!status.known || status.daysLeft === null) return { main: "Plus au menu", sub: null };
+  if (status.shortToday) return { main: "Pas assez", sub: "pour aujourd'hui" };
+  if (!status.openDaysLeft) {
+    return food.reserveCount > 0 ? { main: "Nouveau paquet", sub: "demain" } : { main: "Plus rien", sub: "pour demain" };
+  }
+  return { main: formatDaysLeft(status.openDaysLeft), sub: formatEndDate(status.openEndDate ?? "") };
 }
 
-/** "Jusqu'au 4 avril" under the reserve: how long everything lasts, reserve included. */
+/** "Avec la réserve : jusqu'au 4 avril": how long everything lasts, apart from the open package's date. */
 function reserveUntil(food: FoodStock): string | null {
   const { status } = food;
   if (!status.known || !status.endDate) return null;
-  const text = formatEndDate(status.endDate);
-  // On a line of its own, so it starts with a capital.
-  return text.charAt(0).toUpperCase() + text.slice(1);
+  return `Avec la réserve : ${formatEndDate(status.endDate)}`;
 }
 
+/** "5 ½ sachets" → ["5 ½", "sachets"], so the unit can be smaller than the number. */
+function splitUnit(quantity: string): [string, string] {
+  const match = /^(.*)[ \u00a0](\S+)$/.exec(quantity);
+  return match ? [match[1], match[2]] : [quantity, ""];
+}
+
+function PencilIcon() {
+  return (
+    <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
+      <path
+        d="M4 20h4L18.5 9.5a2.1 2.1 0 0 0-4-4L4 16v4zM13.5 6.5l4 4"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="2"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </svg>
+  );
+}
+
+/** One food, "carnet" style: a pink fill, the quantity left in big. */
 function FoodCard({ food, onPurchase, onCorrect, onEditReserve }: CardProps) {
   const { status } = food;
   const level = status.known ? status.level : "ok";
   const alert = status.known ? levelLabel(status.level) : null;
   const progress = status.known ? stockProgress(status.remaining, food.currentPackageSize) : 0;
+  const days = daysLines(food);
+  const until = reserveUntil(food);
+  const [amount, unit] = status.known ? splitUnit(formatStockQuantity(status.remaining, food.unit)) : ["", ""];
 
   return (
     <section className={`${styles.card} ${styles[level]}`} aria-label={food.label}>
-      <header className={styles.cardHeader}>
-        <div>
-          <h2 className={styles.cardTitle}>{food.label}</h2>
-          {food.productName !== food.label && <p className={styles.product}>{food.productName}</p>}
-        </div>
-        {alert && <span className={styles.badge}>{alert}</span>}
-      </header>
+      {alert && <p className={styles.banner}>{alert}</p>}
+      <h2 className={styles.cardTitle}>{food.label}</h2>
+      <p className={styles.product}>
+        {[
+          food.productName !== food.label ? food.productName : null,
+          formatDailyTotal(food.dailyConsumption, food.unit),
+        ]
+          .filter(Boolean)
+          .join(" · ")}
+      </p>
 
       {status.known ? (
         <>
-          <p className={styles.remaining}>
-            Il reste ≈ <strong>{formatStockQuantity(status.remaining, food.unit)}</strong>
-          </p>
-          <p className={styles.days}>{daysText(food)}</p>
+          <div className={styles.amountRow}>
+            <p className={styles.amount}>
+              <span className={styles.amountLabel}>Il reste ≈</span>
+              <span className={styles.amountValue}>
+                {amount}
+                {unit && <span className={styles.amountUnit}> {unit}</span>}
+              </span>
+            </p>
+            <p className={styles.days}>
+              <span className={styles.daysMain}>{days.main}</span>
+              {days.sub && <span className={styles.daysSub}>{days.sub}</span>}
+            </p>
+          </div>
           <div
             className={styles.bar}
             role="meter"
@@ -183,29 +219,19 @@ function FoodCard({ food, onPurchase, onCorrect, onEditReserve }: CardProps) {
           </div>
         </>
       ) : (
-        <p className={styles.muted}>{STOCK_MESSAGES.unknown}</p>
+        <p className={styles.unknown}>{STOCK_MESSAGES.unknown}</p>
       )}
 
-      <p className={styles.detail}>Consommation : {formatDailyTotal(food.dailyConsumption, food.unit)}</p>
       {food.reserveCount > 0 && (
-      <div className={styles.reserve}>
-        <span className={styles.twoLines}>
-          <span>{formatReserve(food.reserveCount)}</span>
-          {reserveUntil(food) && <span className={styles.subline}>{reserveUntil(food)}</span>}
-        </span>
-        <button type="button" className={styles.iconButton} onClick={onEditReserve} aria-label="Modifier la réserve">
-          <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
-            <path
-              d="M4 20h4L18.5 9.5a2.1 2.1 0 0 0-4-4L4 16v4zM13.5 6.5l4 4"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-            />
-          </svg>
-        </button>
-      </div>
+        <div className={styles.reserve}>
+          <p className={styles.reserveText}>
+            <span>+ {formatReserve(food.reserveCount)}</span>
+            {until && <span className={styles.reserveUntil}>{until}</span>}
+          </p>
+          <button type="button" className={styles.iconButton} onClick={onEditReserve} aria-label="Modifier la réserve">
+            <PencilIcon />
+          </button>
+        </div>
       )}
 
       <div className={styles.actions}>

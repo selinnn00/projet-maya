@@ -2,7 +2,7 @@
 .page {
   display: flex;
   flex-direction: column;
-  gap: var(--space-4);
+  gap: var(--space-3);
   padding: calc(env(safe-area-inset-top) + var(--space-4)) var(--space-4) var(--space-6);
 }
 
@@ -13,10 +13,9 @@
   color: var(--color-primary-dark);
 }
 
-/* Alert colors, used by the badge and the level bar of each card. */
+/* Alert colors, used by the alert, the days and the level bar of each card. */
 .ok {
   --level-color: var(--color-primary);
-  --level-bg: var(--color-bg);
   --level-text: var(--color-primary-dark);
 }
 
@@ -38,6 +37,7 @@
   --level-text: var(--color-danger);
 }
 
+/* Same card as "Repas du jour" on Accueil: white, thin pink border. */
 .card {
   display: flex;
   flex-direction: column;
@@ -46,20 +46,8 @@
   background: var(--color-surface);
   border: 1px solid var(--color-border);
   border-radius: var(--radius-md);
-}
-
-/* An alert also colors the card border. */
-.soon,
-.urgent,
-.empty {
-  border-color: var(--level-color);
-}
-
-.cardHeader {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: var(--space-3);
+  /* Keeps the alert banner inside the rounded corners. */
+  overflow: hidden;
 }
 
 .cardTitle {
@@ -69,44 +57,84 @@
   color: var(--color-primary-dark);
 }
 
-.product {
-  margin: 0;
-  color: var(--color-muted);
+/* Alert banner across the top of the card, in the alert's colors. */
+.banner {
+  margin: calc(-1 * var(--space-4)) calc(-1 * var(--space-4)) var(--space-1);
+  padding: var(--space-2) var(--space-4);
+  background: var(--level-bg);
+  color: var(--level-text);
   font-size: 0.875rem;
+  font-weight: 800;
+  text-align: center;
 }
 
-.badge {
-  flex-shrink: 0;
-  padding: var(--space-1) var(--space-3);
-  background: var(--level-bg);
-  border-radius: 999px;
-  color: var(--level-text);
+.product {
+  margin: calc(-1 * var(--space-2)) 0 0;
+  color: var(--color-muted-rose);
   font-size: 0.8125rem;
+  font-weight: 600;
+}
+
+.amountRow {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--space-3);
+  margin-top: var(--space-1);
+}
+
+.amount {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+}
+
+.amountLabel {
+  color: var(--color-text);
+  font-size: 0.9375rem;
+  font-weight: 600;
+}
+
+.amountValue {
+  font-size: 2rem;
   font-weight: 800;
+  line-height: 1.1;
   white-space: nowrap;
 }
 
-.remaining {
-  margin: var(--space-1) 0 0;
+.amountUnit {
   font-size: 1.125rem;
 }
 
-.remaining strong {
-  font-size: 1.5rem;
+.days {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  text-align: right;
+}
+
+.daysMain {
+  color: var(--level-text);
   font-weight: 800;
 }
 
-.days {
-  margin: 0;
-  color: var(--color-muted);
-  font-weight: 700;
+.daysMain,
+.daysSub {
+  white-space: nowrap;
 }
 
+.daysSub {
+  color: var(--color-muted);
+  font-size: 0.8125rem;
+  font-weight: 600;
+}
+
+/* Full line: share of the current package left. */
 .bar {
-  height: 10px;
+  height: 6px;
+  margin: var(--space-1) 0;
   overflow: hidden;
   background: var(--color-bg);
-  border: 1px solid var(--color-border);
   border-radius: 999px;
 }
 
@@ -117,11 +145,10 @@
   border-radius: 999px;
 }
 
-.detail {
-  margin: 0;
+.unknown {
+  margin: var(--space-1) 0;
   color: var(--color-muted);
-  font-size: 0.875rem;
-  font-weight: 600;
+  font-weight: 700;
 }
 
 .reserve {
@@ -129,21 +156,24 @@
   align-items: center;
   justify-content: space-between;
   gap: var(--space-2);
-  padding: var(--space-1) var(--space-1) var(--space-1) var(--space-3);
+  padding: var(--space-2) var(--space-2) var(--space-2) var(--space-3);
+  /* Like a meal row on Accueil: pale pink with a thin border. */
   background: var(--color-bg);
+  border: 1px solid var(--color-border);
   border-radius: var(--radius-sm);
+}
+
+.reserveText {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  font-size: 0.875rem;
   font-weight: 700;
 }
 
-/* Bold first line, smaller grey line under it. */
-.twoLines {
-  display: flex;
-  flex-direction: column;
-}
-
-.subline {
+.reserveUntil {
   color: var(--color-muted);
-  font-size: 0.875rem;
+  font-size: 0.8125rem;
   font-weight: 600;
 }
 
@@ -165,32 +195,32 @@
   background: var(--color-border);
 }
 
-
 .actions {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: var(--space-2);
-  margin-top: var(--space-1);
-}
-
-.primary,
-.secondary {
-  min-height: 48px;
-  padding: 0 var(--space-2);
-  border-radius: 999px;
-  font-weight: 800;
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  margin-top: var(--space-2);
 }
 
 .primary {
+  min-height: 44px;
+  padding: 0 var(--space-4);
   background: var(--color-primary);
-  border: none;
+  border: 1.5px solid var(--color-primary);
+  border-radius: 999px;
   color: var(--color-on-primary);
+  font-weight: 800;
 }
 
+/* "Corriger": outlined, like "J'ai donné" on Accueil, quieter than "+ Achat". */
 .secondary {
+  min-height: 44px;
+  padding: 0 var(--space-4);
   background: var(--color-surface);
   border: 1.5px solid var(--color-primary);
+  border-radius: 999px;
   color: var(--color-primary-dark);
+  font-weight: 800;
 }
 
 .primary:active,
