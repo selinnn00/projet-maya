@@ -56,6 +56,10 @@ export type StockStatus =
       daysLeft: number | null;
       /** "YYYY-MM-DD" of the last day with food; null when daysLeft is null or 0. */
       endDate: string | null;
+      /** Whole days after today the open package alone lasts; null if not eaten. */
+      openDaysLeft: number | null;
+      /** "YYYY-MM-DD" of the last day the open package covers; null when openDaysLeft is null or 0. */
+      openEndDate: string | null;
       level: StockLevel;
       /** True when what was open could not cover today's portion. */
       shortToday: boolean;
@@ -211,12 +215,15 @@ export function stockStatusFrom(computation: StockComputation | null, dailyConsu
   const reserveTotal = computation.reserve.reduce((sum, m) => sum + m.quantity, 0);
   const total = round(computation.remaining + reserveTotal);
   const daysLeft = dailyConsumption > 0 ? Math.floor(round(total / dailyConsumption)) : null;
+  const openDaysLeft = dailyConsumption > 0 ? Math.floor(round(computation.remaining / dailyConsumption)) : null;
   return {
     known: true,
     remaining: computation.remaining,
     daysLeft,
     // 200 g left after today's portion, at 40 g a day: 5 more days, so until today + 5.
     endDate: daysLeft === null || daysLeft === 0 ? null : addDays(today, daysLeft),
+    openDaysLeft,
+    openEndDate: openDaysLeft === null || openDaysLeft === 0 ? null : addDays(today, openDaysLeft),
     level: stockLevel(total, daysLeft),
     shortToday: computation.shortToday,
   };

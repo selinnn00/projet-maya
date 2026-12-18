@@ -109,14 +109,21 @@ type CardProps = {
   onCorrect: () => void;
 };
 
-/** "5 jours · jusqu'au 23 décembre" (days after today), or why there is no count. */
+/** How long the open package lasts: "5 jours · jusqu'au 23 décembre", or why there is no count. */
 function daysText(food: FoodStock): string {
   const { status } = food;
   if (!status.known) return "";
   if (status.daysLeft === null) return "Plus au menu pour l'instant";
   if (status.shortToday) return "Pas assez pour aujourd'hui";
-  if (status.daysLeft === 0) return "Plus rien pour demain";
-  return `${formatDaysLeft(status.daysLeft)} · ${formatEndDate(status.endDate ?? "")}`;
+  if (!status.openDaysLeft) return food.reserveCount > 0 ? "Nouveau paquet demain" : "Plus rien pour demain";
+  return `${formatDaysLeft(status.openDaysLeft)} · ${formatEndDate(status.openEndDate ?? "")}`;
+}
+
+/** "4 paquets en réserve · jusqu'au 4 avril": how long everything lasts, reserve included. */
+function reserveText(food: FoodStock): string {
+  const { status } = food;
+  const until = status.known && status.endDate ? ` · ${formatEndDate(status.endDate)}` : "";
+  return `${formatReserve(food.reserveCount)}${until}`;
 }
 
 function FoodCard({ food, onPurchase, onCorrect }: CardProps) {
@@ -157,7 +164,7 @@ function FoodCard({ food, onPurchase, onCorrect }: CardProps) {
       )}
 
       <p className={styles.detail}>Consommation : {formatDailyTotal(food.dailyConsumption, food.unit)}</p>
-      {food.reserveCount > 0 && <p className={styles.reserve}>{formatReserve(food.reserveCount)}</p>}
+      {food.reserveCount > 0 && <p className={styles.reserve}>{reserveText(food)}</p>}
 
       <div className={styles.actions}>
         <button type="button" className={styles.primary} onClick={onPurchase}>
