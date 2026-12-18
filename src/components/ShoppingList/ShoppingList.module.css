@@ -1,0 +1,169 @@
+/* Same card as "Repas du jour" on Accueil. */
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: var(--space-4);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+}
+
+.title {
+  margin: 0;
+  font-size: 1.125rem;
+  font-weight: 800;
+  color: var(--color-primary-dark);
+}
+
+.empty {
+  margin: 0;
+  color: var(--color-muted);
+  font-weight: 600;
+}
+
+.list {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  min-height: 48px;
+  border-bottom: 1px solid var(--color-border);
+}
+
+.row:last-child {
+  border-bottom: none;
+}
+
+/* A 44 px tap target around a round box. */
+.check {
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  margin-left: calc(-1 * var(--space-2));
+  padding: 0;
+  background: none;
+  border: none;
+}
+
+.box {
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border: 2px solid var(--color-primary);
+  border-radius: 999px;
+  color: var(--color-on-primary);
+}
+
+.boxChecked {
+  background: var(--color-primary);
+}
+
+.check:disabled {
+  cursor: default;
+}
+
+.label {
+  flex: 1;
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
+/* Hourglass in the cross's place: added from the stock, it leaves by itself. */
+.fromStock {
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  margin-right: calc(-1 * var(--space-2));
+  color: var(--color-muted-rose);
+}
+
+.remove {
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  margin-right: calc(-1 * var(--space-2));
+  padding: 0;
+  background: none;
+  border: none;
+  color: var(--color-muted);
+}
+
+.boughtText {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  padding: var(--space-1) 0;
+}
+
+.bought .label {
+  color: var(--color-muted);
+  text-decoration: line-through;
+}
+
+.by {
+  color: var(--color-muted-rose);
+  font-size: 0.8125rem;
+  font-weight: 700;
+}
+
+.add {
+  display: flex;
+  gap: var(--space-2);
+  margin-top: var(--space-1);
+}
+
+.input {
+  flex: 1;
+  min-width: 0;
+  min-height: 44px;
+  padding: 0 var(--space-3);
+  background: var(--color-bg);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  color: var(--color-text);
+  font: inherit;
+  /* 16 px at least, or Safari zooms in. */
+  font-size: 1rem;
+}
+
+.input:focus {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 1px;
+}
+
+.addButton {
+  flex-shrink: 0;
+  min-height: 44px;
+  padding: 0 var(--space-4);
+  background: var(--color-surface);
+  border: 1.5px solid var(--color-primary);
+  border-radius: 999px;
+  color: var(--color-primary-dark);
+  font-weight: 800;
+}
+
+.addButton:active,
+.check:active .box {
+  filter: brightness(0.94);
+}
+
+.error {
+  margin: 0;
+  color: var(--color-danger);
+  font-weight: 700;
+}

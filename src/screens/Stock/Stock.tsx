@@ -1,14 +1,21 @@
-import { useCallback, useEffect, useState } from "react";
+import { useState } from "react";
 import { BottomSheet } from "../../components/BottomSheet/BottomSheet";
 import { PurchaseForm } from "../../components/PurchaseForm/PurchaseForm";
 import { ReserveList } from "../../components/ReserveList/ReserveList";
+import { ShoppingList } from "../../components/ShoppingList/ShoppingList";
 import { StockCorrectionForm } from "../../components/StockCorrectionForm/StockCorrectionForm";
 import { CAT_MESSAGES } from "../../lib/cat";
 import { formatDailyTotal } from "../../lib/feeding";
 import {
+  addShoppingItem,
+  checkShoppingItem,
+  recordAutoBought,
+  removeShoppingItem,
+  uncheckShoppingItem,
+} from "../../lib/shopping";
+import {
   STOCK_MESSAGES,
   correctStock,
-  fetchFoodStocks,
   formatDaysLeft,
   formatEndDate,
   formatReserve,
@@ -20,43 +27,49 @@ import {
   type FoodStock,
 } from "../../lib/stock";
 import { useMyCat } from "../../lib/useMyCat";
+import { useNow } from "../../lib/useNow";
+import { useSession } from "../../lib/useSession";
+import { useShopping } from "../../lib/useShopping";
 import styles from "./Stock.module.css";
 
-type LoadState = { status: "loading" } | { status: "error" } | { status: "ready"; foods: FoodStock[] };
-
-/** Which panel is open, and for which food (looked up again after each reload). */
-type Panel = { kind: "purchase" | "correction" | "reserve"; productId: string } | null;
+/**
+ * Which panel is open, and for which food (looked up again after each reload).
+ * fromList: the purchase was started by checking the food on the shopping list.
+ */
+type Panel = { kind: "purchase" | "correction" | "reserve"; productId: string; fromList?: boolean } | null;
 
 const PANEL_TITLES = { purchase: "Achat", correction: "Corriger", reserve: "Réserve" } as const;
 
-/** Stocks: what is left of each food, computed from purchases, corrections and meals. */
+/** Stocks: the shared shopping list, then what is left of each food. */
 export function Stock() {
+  const { session } = useSession();
+  const myUserId = session?.user.id;
+  const now = useNow();
   const myCat = useMyCat();
   const catId = myCat.status === "ready" ? myCat.cat?.id : undefined;
-  const [state, setState] = useState<LoadState>({ status: "loading" });
-  const [version, setVersion] = useState(0);
+  const { state, reload } = useShopping(catId, myUserId, now);
   const [panel, setPanel] = useState<Panel>(null);
-  const reload = useCallback(() => setVersion((value) => value + 1), []);
   const food = state.status === "ready" && panel ? state.foods.find((f) => f.productId === panel.productId) : undefined;
-
-  useEffect(() => {
-    if (!catId) return;
-    let cancelled = false;
-    fetchFoodStocks(catId, new Date())
-      .then((foods) => {
-        if (!cancelled) setState({ status: "ready", foods });
-      })
-      .catch(() => {
-        if (!cancelled) setState((previous) => (previous.status === "ready" ? previous : { status: "error" }));
-      });
-    return () => {
-      cancelled = true;
-    };
-  }, [catId, version]);
 
   function done() {
     setPanel(null);
     reload();
+  }
+
+  /** Runs a list action, then reloads; returns its French error or null. */
+  async function listAction(action: () => Promise<string | null>): Promise<string | null> {
+    const failed = await action();
+    if (!failed) reload();
+    return failed;
+  }
+
+  async function savePurchase(item: FoodStock, count: number, size: number): Promise<string | null> {
+    const failed = await recordPurchase(item.productId, size, count, new Date());
+    if (!failed && panel?.fromList && catId && myUserId) {
+      // Crossed out on the list until midnight, with who bought it.
+      await recordAutoBought(catId, item.productId, item.label, myUserId, new Date());
+    }
+    return failed;
   }
 
   return (
@@ -70,6 +83,16 @@ export function Stock() {
         <p className={styles.error} role="alert">
           {STOCK_MESSAGES.loadFailed}
         </p>
+      )}
+      {state.status === "ready" && catId && myUserId && (
+        <ShoppingList
+          entries={state.entries}
+          onCheckAuto={(productId) => setPanel({ kind: "purchase", productId, fromList: true })}
+          onCheck={(id) => listAction(() => checkShoppingItem(id, myUserId, new Date()))}
+          onUncheck={(id) => listAction(() => uncheckShoppingItem(id))}
+          onRemove={(id) => listAction(() => removeShoppingItem(id))}
+          onAdd={(text) => listAction(() => addShoppingItem(catId, text))}
+        />
       )}
       {state.status === "ready" && state.foods.length === 0 && <p className={styles.muted}>{STOCK_MESSAGES.noFood}</p>}
 
@@ -93,7 +116,7 @@ export function Stock() {
           <PurchaseForm
             unit={food.unit}
             packageSize={food.packageSize}
-            onSave={(count, size) => recordPurchase(food.productId, size, count, new Date())}
+            onSave={(count, size) => savePurchase(food, count, size)}
             onDone={done}
           />
         )}
@@ -169,7 +192,7 @@ function PencilIcon() {
   );
 }
 
-/** One food, "carnet" style: a pink fill, the quantity left in big. */
+/** One food: the quantity left in big, the days it lasts, the reserve. */
 function FoodCard({ food, onPurchase, onCorrect, onEditReserve }: CardProps) {
   const { status } = food;
   const level = status.known ? status.level : "ok";

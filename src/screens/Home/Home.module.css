@@ -69,3 +69,48 @@
   font-weight: 600;
   text-align: center;
 }
+
+/* Red alert: a food is at zero. Tapping it opens Stocks. */
+.outOfStock {
+  display: block;
+  padding: var(--space-3) var(--space-4);
+  background: var(--color-danger-bg);
+  border: 1.5px solid var(--color-danger);
+  border-radius: var(--radius-md);
+  color: var(--color-danger);
+  font-weight: 800;
+  text-align: center;
+  text-decoration: none;
+}
+
+/* "3 choses à acheter", leading to the list on Stocks. */
+.toBuy {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: 48px;
+  padding: var(--space-2) var(--space-4);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  color: var(--color-primary-dark);
+  font-weight: 800;
+  text-decoration: none;
+}
+
+.toBuyCount {
+  display: grid;
+  place-items: center;
+  min-width: 28px;
+  height: 28px;
+  padding: 0 var(--space-2);
+  background: var(--color-primary);
+  border-radius: 999px;
+  color: var(--color-on-primary);
+  font-size: 0.875rem;
+}
+
+.outOfStock:active,
+.toBuy:active {
+  filter: brightness(0.96);
+}
