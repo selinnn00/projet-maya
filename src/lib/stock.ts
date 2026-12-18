@@ -56,10 +56,17 @@ export type StockStatus =
       daysLeft: number | null;
       /** "YYYY-MM-DD" of the last day with food; null when daysLeft is null or 0. */
       endDate: string | null;
+      /** Whole days after today the open package alone lasts; null if not eaten. */
+      openDaysLeft: number | null;
+      /** "YYYY-MM-DD" of the last day the open package covers; null when openDaysLeft is null or 0. */
+      openEndDate: string | null;
       level: StockLevel;
       /** True when what was open could not cover today's portion. */
       shortToday: boolean;
     };
+
+/** One package waiting in reserve. */
+export type ReservePackage = { id: string; size: number };
 
 export type FoodStock = {
   productId: string;
@@ -74,6 +81,8 @@ export type FoodStock = {
   status: StockStatus;
   /** Number of packages still in reserve. */
   reserveCount: number;
+  /** Packages in reserve, oldest first. */
+  reservePackages: ReservePackage[];
 };
 
 export const STOCK_MESSAGES = {
@@ -211,12 +220,15 @@ export function stockStatusFrom(computation: StockComputation | null, dailyConsu
   const reserveTotal = computation.reserve.reduce((sum, m) => sum + m.quantity, 0);
   const total = round(computation.remaining + reserveTotal);
   const daysLeft = dailyConsumption > 0 ? Math.floor(round(total / dailyConsumption)) : null;
+  const openDaysLeft = dailyConsumption > 0 ? Math.floor(round(computation.remaining / dailyConsumption)) : null;
   return {
     known: true,
     remaining: computation.remaining,
     daysLeft,
     // 200 g left after today's portion, at 40 g a day: 5 more days, so until today + 5.
     endDate: daysLeft === null || daysLeft === 0 ? null : addDays(today, daysLeft),
+    openDaysLeft,
+    openEndDate: openDaysLeft === null || openDaysLeft === 0 ? null : addDays(today, openDaysLeft),
     level: stockLevel(total, daysLeft),
     shortToday: computation.shortToday,
   };
@@ -336,6 +348,8 @@ export async function fetchFoodStocks(catId: string, now: Date): Promise<FoodSto
         dailyConsumption,
         status: stockStatusFrom(computation, dailyConsumption, today),
         reserveCount: computation?.reserve.length ?? 0,
+        reservePackages:
+          computation?.reserve.map((m) => ({ id: m.id, size: m.quantity })) ?? [],
       };
     });
 }
@@ -426,6 +440,12 @@ export function validateCorrection(quantity: number, unit: MealUnit): string | n
   if (unit === "g" && !Number.isInteger(quantity)) return STOCK_MESSAGES.gramsWhole;
   if (unit === "pouch" && !Number.isInteger(quantity * 4)) return STOCK_MESSAGES.pouchQuarter;
   return null;
+}
+
+/** Removes one package from the reserve (given away, or recorded by mistake). Returns a French error or null. */
+export async function removeReservePackage(movementId: string): Promise<string | null> {
+  const { error } = await supabase.from("stock_movement").delete().eq("id", movementId);
+  return error ? STOCK_MESSAGES.saveFailed : null;
 }
 
 /** A French error for the "+ Achat" form, or null. */

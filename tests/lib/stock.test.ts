@@ -151,6 +151,8 @@ describe("computeStockStatus", () => {
       remaining: 1200,
       daysLeft: 30,
       endDate: "2027-01-17",
+      openDaysLeft: 30,
+      openEndDate: "2027-01-17",
       level: "ok",
       shortToday: false,
     });
@@ -164,6 +166,18 @@ describe("computeStockStatus", () => {
   it("counts the reserve in the days left", () => {
     const status = computeStockStatus([correction(240, "2026-12-18"), bag(null)], 40, "2026-12-18");
     expect(status).toMatchObject({ remaining: 240, daysLeft: 56, level: "ok" });
+  });
+
+  it("gives the open package's own days apart from the reserve", () => {
+    const packs = [1, 2, 3, 4].map(() => move({ type: "purchase", quantity: 12, occurredOn: "2026-12-18" }));
+    const status = computeStockStatus([correction(5.5, "2026-12-18"), ...packs], 0.5, "2026-12-18");
+    expect(status).toMatchObject({
+      remaining: 5.5,
+      openDaysLeft: 11,
+      openEndDate: "2026-12-29",
+      daysLeft: 107,
+      endDate: "2027-04-04",
+    });
   });
 
   it("says when today's portion could not be prepared and nothing is in reserve", () => {
