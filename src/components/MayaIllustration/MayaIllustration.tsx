@@ -6,5 +6,5 @@ import styles from "./MayaIllustration.module.css";
 export function MayaIllustration() {
   const slot = getSlotAt(useNow());
 
-  return <img className={styles.illustration} src={slot.image} alt={`Maya : ${slot.label}`} />;
+  return <img className={styles.illustration} src={slot.image} alt="Maya" />;
 }
