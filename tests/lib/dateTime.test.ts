@@ -1,5 +1,12 @@
 import { describe, expect, it } from "vitest";
-import { formatClock, formatToday, msUntilNextMinute } from "../../src/lib/dateTime";
+import {
+  addDays,
+  daysBetween,
+  formatClock,
+  formatToday,
+  msUntilNextMinute,
+  toLocalDateString,
+} from "../../src/lib/dateTime";
 
 describe("formatToday", () => {
   it("writes the weekday, day and month in French, capitalized", () => {
@@ -25,5 +32,27 @@ describe("msUntilNextMinute", () => {
 
   it("waits a full minute when exactly on the minute", () => {
     expect(msUntilNextMinute(new Date(2026, 11, 17, 0, 14, 0, 0))).toBe(60_000);
+  });
+});
+
+describe("toLocalDateString", () => {
+  it("uses the local calendar day", () => {
+    expect(toLocalDateString(new Date(2026, 0, 5, 23, 30))).toBe("2026-01-05");
+  });
+});
+
+describe("daysBetween", () => {
+  it("counts whole days, across months and summer time", () => {
+    expect(daysBetween("2026-12-17", "2026-12-17")).toBe(0);
+    expect(daysBetween("2026-12-17", "2027-01-16")).toBe(30);
+    expect(daysBetween("2026-03-28", "2026-03-30")).toBe(2);
+    expect(daysBetween("2026-12-20", "2026-12-17")).toBe(-3);
+  });
+});
+
+describe("addDays", () => {
+  it("moves across months and years", () => {
+    expect(addDays("2026-12-17", 30)).toBe("2027-01-16");
+    expect(addDays("2026-03-01", -1)).toBe("2026-02-28");
   });
 });

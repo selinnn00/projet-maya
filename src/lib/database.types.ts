@@ -333,6 +333,7 @@ export type Database = {
       stock_movement: {
         Row: {
           author_id: string | null
+          created_at: string
           id: string
           occurred_on: string
           opened_on: string | null
@@ -343,6 +344,7 @@ export type Database = {
         ComputedFields: never
         Insert: {
           author_id?: string | null
+          created_at?: string
           id?: string
           occurred_on?: string
           opened_on?: string | null
@@ -352,6 +354,7 @@ export type Database = {
         }
         Update: {
           author_id?: string | null
+          created_at?: string
           id?: string
           occurred_on?: string
           opened_on?: string | null

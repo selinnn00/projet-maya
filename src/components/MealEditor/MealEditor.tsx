@@ -71,8 +71,7 @@ export function MealEditor({ unit, initial, onSave, onDelete, onDone }: Props) {
             <input
               className={styles.input}
               type="text"
-              inputMode="decimal"
-              placeholder="10"
+              inputMode="numeric"
               value={gramsText}
               onChange={(event) => {
                 setGramsText(event.target.value);

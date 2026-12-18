@@ -3,6 +3,7 @@
 
 import { CACHE_KEYS, readCache, writeCache } from "./cache";
 import { formatCatAge } from "./cat";
+import { toLocalDateString } from "./dateTime";
 import { supabase } from "./supabase";
 
 export type ActiveTreatment = {
@@ -35,13 +36,6 @@ export const EMERGENCY_MESSAGES = {
   noAccess: "Tu n'as pas encore accès à Maya.",
   noVet: "Aucun vétérinaire enregistré.",
 } as const;
-
-/** "2026-12-17" for the phone's local calendar day (not UTC). */
-export function toLocalDateString(date: Date): string {
-  const month = String(date.getMonth() + 1).padStart(2, "0");
-  const day = String(date.getDate()).padStart(2, "0");
-  return `${date.getFullYear()}-${month}-${day}`;
-}
 
 /**
  * Everything the Urgence page shows, or null if the user is not a member of any cat.

@@ -128,10 +128,18 @@ export function Feeding() {
             }
             onSave={(time, quantity) =>
               editing.meal
-                ? updateMeal(editing.meal.id, time, quantity)
+                ? updateMeal(
+                    {
+                      id: editing.meal.id,
+                      productId: editing.group.productId,
+                      previousQuantity: editing.meal.quantity,
+                    },
+                    time,
+                    quantity,
+                  )
                 : addMeal(editing.group.productId, time, quantity)
             }
-            onDelete={editing.meal ? deleteMeal.bind(null, editing.meal.id) : undefined}
+            onDelete={editing.meal ? deleteMeal.bind(null, editing.meal.id, editing.group.productId) : undefined}
             onDone={savedOrDeleted}
           />
         )}

@@ -1,0 +1,130 @@
+/* Shared look of the stock panels ("+ Achat" and "Corriger"). */
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  border: none;
+}
+
+.label {
+  padding: 0;
+  color: var(--color-muted);
+  font-weight: 700;
+}
+
+.hint {
+  color: var(--color-muted);
+  font-size: 0.875rem;
+}
+
+.input {
+  width: 100%;
+  min-height: 48px;
+  padding: 0 var(--space-3);
+  background: var(--color-bg);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  font-weight: 700;
+}
+
+.input:focus {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 1px;
+}
+
+.withUnit {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.unit {
+  color: var(--color-muted);
+  font-weight: 700;
+}
+
+/* − 2 + */
+.stepper {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+}
+
+.stepButton {
+  width: 48px;
+  height: 48px;
+  padding: 0;
+  background: var(--color-surface);
+  border: 1.5px solid var(--color-primary);
+  border-radius: 999px;
+  color: var(--color-primary-dark);
+  font-size: 1.5rem;
+  font-weight: 800;
+  line-height: 1;
+}
+
+.stepButton:active {
+  background: var(--color-bg);
+}
+
+.count {
+  min-width: 2ch;
+  font-size: 1.5rem;
+  font-weight: 800;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+
+.choice {
+  min-height: 48px;
+  padding: 0 var(--space-2);
+  background: var(--color-surface);
+  border: 1.5px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  color: var(--color-primary-dark);
+  font-weight: 800;
+}
+
+/* Package sizes: as many per row as fit. */
+.sizes {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(4.5rem, 1fr));
+  gap: var(--space-2);
+}
+
+.selected {
+  background: var(--color-primary);
+  border-color: var(--color-primary);
+  color: var(--color-on-primary);
+}
+
+.error {
+  margin: 0;
+  color: var(--color-danger);
+  font-weight: 700;
+}
+
+.save {
+  min-height: 52px;
+  background: var(--color-primary);
+  border: none;
+  border-radius: 999px;
+  color: var(--color-on-primary);
+  font-weight: 800;
+}
+
+.save:active {
+  filter: brightness(0.92);
+}
+
+.save:disabled {
+  opacity: 0.6;
+}

@@ -11,6 +11,14 @@
   --color-muted: #8a8a8a; /* secondary text */
   --color-success: #2e7d4f; /* "✓ Maman" */
   --color-danger: #c0392b; /* stock at zero, errors */
+  --color-danger-bg: #fbe4e1;
+  /* Stock alerts: "soon" (7 days or less) and "urgent" (3 days or less). */
+  --color-soon: #e2b23c;
+  --color-soon-bg: #fdf4dc;
+  --color-soon-text: #8a6410;
+  --color-urgent: #e07b39;
+  --color-urgent-bg: #fde9db;
+  --color-urgent-text: #9a4a14;
 
   --radius-sm: 12px;
   --radius-md: 16px;

@@ -1,10 +1,11 @@
 // Alimentation: the meal plan grouped by food, with each food's daily total.
 // Any member can add, change or delete a meal (RLS: members of the cat).
-// Stock is not touched here yet: the automatic stock correction when a ration
-// changes comes with the Stocks page (see .claude/spec.md, UC06).
+// When a food's daily amount changes, the stock left today is saved first as a
+// new starting point, so past days keep the old dose (spec UC06).
 
 import { forgetCache } from "./cache";
 import { formatQuantity, mealLabel, type MealUnit } from "./meals";
+import { recordRationCheckpoint } from "./stock";
 import { supabase } from "./supabase";
 
 export type PlannedMeal = {
@@ -36,6 +37,7 @@ export const FEEDING_MESSAGES = {
   timeMissing: "Choisis une heure.",
   quantityInvalid: "Indique une quantité supérieure à zéro.",
   quantityTooHigh: "Cette quantité semble trop grande.",
+  gramsWhole: "Indique un nombre de grammes entier, sans virgule.",
 } as const;
 
 /** Pouch amounts offered as buttons for wet food. */
@@ -92,6 +94,7 @@ export function validateMeal(time: string, quantity: number, unit: MealUnit): st
   if (!/^\d{2}:\d{2}$/.test(time)) return FEEDING_MESSAGES.timeMissing;
   if (!Number.isFinite(quantity) || quantity <= 0) return FEEDING_MESSAGES.quantityInvalid;
   if (quantity > MAX_QUANTITY[unit]) return FEEDING_MESSAGES.quantityTooHigh;
+  if (unit === "g" && !Number.isInteger(quantity)) return FEEDING_MESSAGES.gramsWhole;
   return null;
 }
 
@@ -116,8 +119,22 @@ function forgetTodayMeals() {
   forgetCache("meals:");
 }
 
+/**
+ * Before the daily amount of a food changes: saves what is left today with the old
+ * ration (spec UC06), so past days keep the old dose. False if it could not be saved.
+ */
+async function checkpointStock(productId: string): Promise<boolean> {
+  try {
+    await recordRationCheckpoint(productId, new Date());
+    return true;
+  } catch {
+    return false;
+  }
+}
+
 /** Adds a meal to a food. Returns a French error or null. */
 export async function addMeal(productId: string, time: string, quantity: number): Promise<string | null> {
+  if (!(await checkpointStock(productId))) return FEEDING_MESSAGES.saveFailed;
   const { error } = await supabase
     .from("meal_schedule")
     .insert({ product_id: productId, time_of_day: time, quantity });
@@ -126,11 +143,19 @@ export async function addMeal(productId: string, time: string, quantity: number)
 }
 
 /** Changes a meal's time and quantity. Returns a French error or null. */
-export async function updateMeal(mealId: string, time: string, quantity: number): Promise<string | null> {
+export async function updateMeal(
+  meal: { id: string; productId: string; previousQuantity: number },
+  time: string,
+  quantity: number,
+): Promise<string | null> {
+  // Only a new quantity changes the daily amount; a new time does not.
+  if (quantity !== meal.previousQuantity && !(await checkpointStock(meal.productId))) {
+    return FEEDING_MESSAGES.saveFailed;
+  }
   const { error } = await supabase
     .from("meal_schedule")
     .update({ time_of_day: time, quantity })
-    .eq("id", mealId);
+    .eq("id", meal.id);
   forgetTodayMeals();
   return error ? FEEDING_MESSAGES.saveFailed : null;
 }
@@ -139,7 +164,8 @@ export async function updateMeal(mealId: string, time: string, quantity: number)
  * Deletes a meal for good, with the times it was checked as given (that history
  * is not kept: it has no use once the meal is gone). Returns a French error or null.
  */
-export async function deleteMeal(mealId: string): Promise<string | null> {
+export async function deleteMeal(mealId: string, productId: string): Promise<string | null> {
+  if (!(await checkpointStock(productId))) return FEEDING_MESSAGES.deleteFailed;
   const checks = await supabase.from("event").delete().eq("meal_schedule_id", mealId);
   if (checks.error) return FEEDING_MESSAGES.deleteFailed;
   const { error } = await supabase.from("meal_schedule").delete().eq("id", mealId);
