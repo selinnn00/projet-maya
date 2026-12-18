@@ -5,6 +5,7 @@ import { RequireSession } from "./components/RequireSession/RequireSession";
 import { ComingSoon } from "./screens/ComingSoon/ComingSoon";
 import { Emergency } from "./screens/Emergency/Emergency";
 import { Feeding } from "./screens/Feeding/Feeding";
+import { Health } from "./screens/Health/Health";
 import { Home } from "./screens/Home/Home";
 import { Login } from "./screens/Login/Login";
 import { More } from "./screens/More/More";
@@ -33,7 +34,7 @@ export const router = createBrowserRouter([
       { index: true, element: <Home /> },
       { path: "agenda", element: <ComingSoon title="Agenda" /> },
       { path: "stock", element: <Stock /> },
-      { path: "health", element: <ComingSoon title="Santé" /> },
+      { path: "health", element: <Health /> },
       { path: "more", element: <More /> },
     ],
   },

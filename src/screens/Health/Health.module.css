@@ -1,0 +1,215 @@
+/* Tab screen: the bottom tab bar room is left by AppLayout. Same look as Stocks. */
+.page {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  padding: calc(env(safe-area-inset-top) + var(--space-4)) var(--space-4) var(--space-6);
+}
+
+.title {
+  margin: 0;
+  font-size: 1.75rem;
+  font-weight: 800;
+  color: var(--color-primary-dark);
+}
+
+.muted {
+  margin: 0;
+  color: var(--color-muted);
+  font-weight: 600;
+}
+
+.error {
+  margin: 0;
+  color: var(--color-danger);
+  font-weight: 700;
+}
+
+/* Alert colors: 14 days or less, 3 days or less, date past. */
+.ok {
+  --level-text: var(--color-primary-dark);
+}
+
+.soon {
+  --level-bg: var(--color-soon-bg);
+  --level-text: var(--color-soon-text);
+}
+
+.urgent {
+  --level-bg: var(--color-urgent-bg);
+  --level-text: var(--color-urgent-text);
+}
+
+.late {
+  --level-bg: var(--color-danger-bg);
+  --level-text: var(--color-danger);
+}
+
+/* Same card as on Accueil and Stocks: white, thin pink border. */
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: var(--space-4);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  /* Keeps the alert banner inside the rounded corners. */
+  overflow: hidden;
+}
+
+.banner {
+  margin: calc(-1 * var(--space-4)) calc(-1 * var(--space-4)) var(--space-1);
+  padding: var(--space-2) var(--space-4);
+  background: var(--level-bg);
+  color: var(--level-text);
+  font-size: 0.875rem;
+  font-weight: 800;
+  text-align: center;
+}
+
+.cardTitle {
+  margin: 0;
+  font-size: 1.125rem;
+  font-weight: 800;
+  color: var(--color-primary-dark);
+}
+
+.frequency {
+  margin: calc(-1 * var(--space-2)) 0 0;
+  color: var(--color-muted-rose);
+  font-size: 0.8125rem;
+  font-weight: 600;
+}
+
+.dates {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--space-3);
+  margin-top: var(--space-1);
+}
+
+.next {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+}
+
+.dateLabel {
+  font-size: 0.9375rem;
+  font-weight: 600;
+}
+
+.nextValue {
+  color: var(--level-text);
+  font-size: 1.5rem;
+  font-weight: 800;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+
+.last {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  color: var(--color-muted);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  text-align: right;
+  white-space: nowrap;
+}
+
+.lastDue {
+  color: var(--color-primary-dark);
+  font-weight: 800;
+}
+
+.lastValue {
+  color: var(--color-text);
+  font-weight: 800;
+}
+
+.primary {
+  align-self: flex-start;
+  min-height: 44px;
+  margin-top: var(--space-2);
+  padding: 0 var(--space-4);
+  background: var(--color-primary);
+  border: none;
+  border-radius: 999px;
+  color: var(--color-on-primary);
+  font-weight: 800;
+}
+
+.primary:active {
+  filter: brightness(0.92);
+}
+
+.history {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.historyItem {
+  border-bottom: 1px solid var(--color-border);
+}
+
+.historyItem:last-child {
+  border-bottom: none;
+}
+
+/* The whole line is the button: opens it to edit or delete. */
+.historyRow {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  width: 100%;
+  min-height: 52px;
+  padding: 0;
+  background: none;
+  border: none;
+  color: var(--color-text);
+  text-align: left;
+}
+
+.historyRow:active {
+  background: var(--color-bg);
+}
+
+.historyText {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  padding: var(--space-1) 0;
+}
+
+.historyKind {
+  font-weight: 800;
+}
+
+.historyDetail {
+  color: var(--color-muted-rose);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.historyDate {
+  flex-shrink: 0;
+  color: var(--color-muted);
+  font-size: 0.875rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.chevron {
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  color: var(--color-muted-rose);
+}
