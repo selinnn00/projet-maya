@@ -65,6 +65,9 @@ export type StockStatus =
       shortToday: boolean;
     };
 
+/** One package waiting in reserve. */
+export type ReservePackage = { id: string; size: number };
+
 export type FoodStock = {
   productId: string;
   label: string;
@@ -78,6 +81,8 @@ export type FoodStock = {
   status: StockStatus;
   /** Number of packages still in reserve. */
   reserveCount: number;
+  /** Packages in reserve, oldest first. */
+  reservePackages: ReservePackage[];
 };
 
 export const STOCK_MESSAGES = {
@@ -343,6 +348,8 @@ export async function fetchFoodStocks(catId: string, now: Date): Promise<FoodSto
         dailyConsumption,
         status: stockStatusFrom(computation, dailyConsumption, today),
         reserveCount: computation?.reserve.length ?? 0,
+        reservePackages:
+          computation?.reserve.map((m) => ({ id: m.id, size: m.quantity })) ?? [],
       };
     });
 }
@@ -433,6 +440,12 @@ export function validateCorrection(quantity: number, unit: MealUnit): string | n
   if (unit === "g" && !Number.isInteger(quantity)) return STOCK_MESSAGES.gramsWhole;
   if (unit === "pouch" && !Number.isInteger(quantity * 4)) return STOCK_MESSAGES.pouchQuarter;
   return null;
+}
+
+/** Removes one package from the reserve (given away, or recorded by mistake). Returns a French error or null. */
+export async function removeReservePackage(movementId: string): Promise<string | null> {
+  const { error } = await supabase.from("stock_movement").delete().eq("id", movementId);
+  return error ? STOCK_MESSAGES.saveFailed : null;
 }
 
 /** A French error for the "+ Achat" form, or null. */

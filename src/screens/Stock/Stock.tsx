@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { BottomSheet } from "../../components/BottomSheet/BottomSheet";
 import { PurchaseForm } from "../../components/PurchaseForm/PurchaseForm";
+import { ReserveList } from "../../components/ReserveList/ReserveList";
 import { StockCorrectionForm } from "../../components/StockCorrectionForm/StockCorrectionForm";
 import { CAT_MESSAGES } from "../../lib/cat";
 import { formatDailyTotal } from "../../lib/feeding";
@@ -14,6 +15,7 @@ import {
   formatStockQuantity,
   levelLabel,
   recordPurchase,
+  removeReservePackage,
   stockProgress,
   type FoodStock,
 } from "../../lib/stock";
@@ -22,8 +24,10 @@ import styles from "./Stock.module.css";
 
 type LoadState = { status: "loading" } | { status: "error" } | { status: "ready"; foods: FoodStock[] };
 
-/** Which panel is open, and for which food. */
-type Panel = { kind: "purchase" | "correction"; food: FoodStock } | null;
+/** Which panel is open, and for which food (looked up again after each reload). */
+type Panel = { kind: "purchase" | "correction" | "reserve"; productId: string } | null;
+
+const PANEL_TITLES = { purchase: "Achat", correction: "Corriger", reserve: "Réserve" } as const;
 
 /** Stocks: what is left of each food, computed from purchases, corrections and meals. */
 export function Stock() {
@@ -33,6 +37,7 @@ export function Stock() {
   const [version, setVersion] = useState(0);
   const [panel, setPanel] = useState<Panel>(null);
   const reload = useCallback(() => setVersion((value) => value + 1), []);
+  const food = state.status === "ready" && panel ? state.foods.find((f) => f.productId === panel.productId) : undefined;
 
   useEffect(() => {
     if (!catId) return;
@@ -69,32 +74,47 @@ export function Stock() {
       {state.status === "ready" && state.foods.length === 0 && <p className={styles.muted}>{STOCK_MESSAGES.noFood}</p>}
 
       {state.status === "ready" &&
-        state.foods.map((food) => (
+        state.foods.map((item) => (
           <FoodCard
-            key={food.productId}
-            food={food}
-            onPurchase={() => setPanel({ kind: "purchase", food })}
-            onCorrect={() => setPanel({ kind: "correction", food })}
+            key={item.productId}
+            food={item}
+            onPurchase={() => setPanel({ kind: "purchase", productId: item.productId })}
+            onCorrect={() => setPanel({ kind: "correction", productId: item.productId })}
+            onEditReserve={() => setPanel({ kind: "reserve", productId: item.productId })}
           />
         ))}
 
       <BottomSheet
-        open={panel !== null}
-        title={panel ? `${panel.kind === "purchase" ? "Achat" : "Corriger"} · ${panel.food.label}` : ""}
+        open={panel !== null && food !== undefined}
+        title={panel && food ? `${PANEL_TITLES[panel.kind]} · ${food.label}` : ""}
         onClose={() => setPanel(null)}
       >
-        {panel?.kind === "purchase" && (
+        {food && panel?.kind === "purchase" && (
           <PurchaseForm
-            unit={panel.food.unit}
-            packageSize={panel.food.packageSize}
-            onSave={(count, size) => recordPurchase(panel.food.productId, size, count, new Date())}
+            unit={food.unit}
+            packageSize={food.packageSize}
+            onSave={(count, size) => recordPurchase(food.productId, size, count, new Date())}
             onDone={done}
           />
         )}
-        {panel?.kind === "correction" && (
+        {food && panel?.kind === "reserve" && (
+          <ReserveList
+            unit={food.unit}
+            packages={food.reservePackages}
+            onRemove={async (id) => {
+              const failed = await removeReservePackage(id);
+              if (failed) return failed;
+              // The panel closes once its last package is taken out.
+              if (food.reservePackages.length === 1) setPanel(null);
+              reload();
+              return null;
+            }}
+          />
+        )}
+        {food && panel?.kind === "correction" && (
           <StockCorrectionForm
-            unit={panel.food.unit}
-            onSave={(quantity) => correctStock(panel.food.productId, quantity, new Date())}
+            unit={food.unit}
+            onSave={(quantity) => correctStock(food.productId, quantity, new Date())}
             onDone={done}
           />
         )}
@@ -107,6 +127,7 @@ type CardProps = {
   food: FoodStock;
   onPurchase: () => void;
   onCorrect: () => void;
+  onEditReserve: () => void;
 };
 
 /** How long the open package lasts: "5 jours · jusqu'au 23 décembre", or why there is no count. */
@@ -119,14 +140,16 @@ function daysText(food: FoodStock): string {
   return `${formatDaysLeft(status.openDaysLeft)} · ${formatEndDate(status.openEndDate ?? "")}`;
 }
 
-/** "4 paquets en réserve · jusqu'au 4 avril": how long everything lasts, reserve included. */
-function reserveText(food: FoodStock): string {
+/** "Jusqu'au 4 avril" under the reserve: how long everything lasts, reserve included. */
+function reserveUntil(food: FoodStock): string | null {
   const { status } = food;
-  const until = status.known && status.endDate ? ` · ${formatEndDate(status.endDate)}` : "";
-  return `${formatReserve(food.reserveCount)}${until}`;
+  if (!status.known || !status.endDate) return null;
+  const text = formatEndDate(status.endDate);
+  // On a line of its own, so it starts with a capital.
+  return text.charAt(0).toUpperCase() + text.slice(1);
 }
 
-function FoodCard({ food, onPurchase, onCorrect }: CardProps) {
+function FoodCard({ food, onPurchase, onCorrect, onEditReserve }: CardProps) {
   const { status } = food;
   const level = status.known ? status.level : "ok";
   const alert = status.known ? levelLabel(status.level) : null;
@@ -164,7 +187,26 @@ function FoodCard({ food, onPurchase, onCorrect }: CardProps) {
       )}
 
       <p className={styles.detail}>Consommation : {formatDailyTotal(food.dailyConsumption, food.unit)}</p>
-      {food.reserveCount > 0 && <p className={styles.reserve}>{reserveText(food)}</p>}
+      {food.reserveCount > 0 && (
+      <div className={styles.reserve}>
+        <span className={styles.twoLines}>
+          <span>{formatReserve(food.reserveCount)}</span>
+          {reserveUntil(food) && <span className={styles.subline}>{reserveUntil(food)}</span>}
+        </span>
+        <button type="button" className={styles.iconButton} onClick={onEditReserve} aria-label="Modifier la réserve">
+          <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
+            <path
+              d="M4 20h4L18.5 9.5a2.1 2.1 0 0 0-4-4L4 16v4zM13.5 6.5l4 4"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            />
+          </svg>
+        </button>
+      </div>
+      )}
 
       <div className={styles.actions}>
         <button type="button" className={styles.primary} onClick={onPurchase}>
