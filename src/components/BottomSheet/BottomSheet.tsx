@@ -1,5 +1,6 @@
 import { useEffect, useId, useRef, type ReactNode } from "react";
 import styles from "./BottomSheet.module.css";
+import { t } from "../../lib/i18n";
 
 type Props = {
   open: boolean;
@@ -41,7 +42,7 @@ export function BottomSheet({ open, title, onClose, children }: Props) {
             <h2 id={titleId} className={styles.title}>
               {title}
             </h2>
-            <button type="button" className={styles.close} onClick={onClose} aria-label="Fermer">
+            <button type="button" className={styles.close} onClick={onClose} aria-label={t("Fermer")}>
               ×
             </button>
           </div>

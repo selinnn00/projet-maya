@@ -31,6 +31,7 @@ import { useNow } from "../../lib/useNow";
 import { useSession } from "../../lib/useSession";
 import { useShopping } from "../../lib/useShopping";
 import styles from "./Stock.module.css";
+import { t, type TextKey } from "../../lib/i18n";
 
 /**
  * Which panel is open, and for which food (looked up again after each reload).
@@ -38,7 +39,7 @@ import styles from "./Stock.module.css";
  */
 type Panel = { kind: "purchase" | "correction" | "reserve"; productId: string; fromList?: boolean } | null;
 
-const PANEL_TITLES = { purchase: "Achat", correction: "Corriger", reserve: "Réserve" } as const;
+const PANEL_TITLES = { purchase: "Achat", correction: "Corriger", reserve: "Réserve" } as const satisfies Record<string, TextKey>;
 
 /** Stocks: the shared shopping list, then what is left of each food. */
 export function Stock() {
@@ -74,11 +75,11 @@ export function Stock() {
 
   return (
     <main className={styles.page}>
-      <h1 className={styles.title}>Stocks</h1>
+      <h1 className={styles.title}>{t("Stocks")}</h1>
 
       {myCat.status === "error" && <p className={styles.error}>{CAT_MESSAGES.loadFailed}</p>}
       {myCat.status === "ready" && !myCat.cat && <p className={styles.muted}>{CAT_MESSAGES.noAccess}</p>}
-      {catId && state.status === "loading" && <p className={styles.muted}>Chargement…</p>}
+      {catId && state.status === "loading" && <p className={styles.muted}>{t("Chargement…")}</p>}
       {state.status === "error" && (
         <p className={styles.error} role="alert">
           {STOCK_MESSAGES.loadFailed}
@@ -109,7 +110,7 @@ export function Stock() {
 
       <BottomSheet
         open={panel !== null && food !== undefined}
-        title={panel && food ? `${PANEL_TITLES[panel.kind]} · ${food.label}` : ""}
+        title={panel && food ? `${t(PANEL_TITLES[panel.kind])} · ${food.label}` : ""}
         onClose={() => setPanel(null)}
       >
         {food && panel?.kind === "purchase" && (
@@ -156,10 +157,12 @@ type CardProps = {
 /** How long the open package lasts, on two lines: "5 jours" / "jusqu'au 23 décembre". */
 function daysLines(food: FoodStock): { main: string; sub: string | null } {
   const { status } = food;
-  if (!status.known || status.daysLeft === null) return { main: "Plus au menu", sub: null };
-  if (status.shortToday) return { main: "Pas assez", sub: "pour aujourd'hui" };
+  if (!status.known || status.daysLeft === null) return { main: t("Plus au menu"), sub: null };
+  if (status.shortToday) return { main: t("Pas assez"), sub: t("pour aujourd'hui") };
   if (!status.openDaysLeft) {
-    return food.reserveCount > 0 ? { main: "Nouveau paquet", sub: "demain" } : { main: "Plus rien", sub: "pour demain" };
+    return food.reserveCount > 0
+      ? { main: t("Nouveau paquet"), sub: t("demain") }
+      : { main: t("Plus rien"), sub: t("pour demain") };
   }
   return { main: formatDaysLeft(status.openDaysLeft), sub: formatEndDate(status.openEndDate ?? "") };
 }
@@ -168,7 +171,7 @@ function daysLines(food: FoodStock): { main: string; sub: string | null } {
 function reserveUntil(food: FoodStock): string | null {
   const { status } = food;
   if (!status.known || !status.endDate) return null;
-  return `Avec la réserve : ${formatEndDate(status.endDate)}`;
+  return t("Avec la réserve : {until}", { until: formatEndDate(status.endDate) });
 }
 
 /** "5 ½ sachets" → ["5 ½", "sachets"], so the unit can be smaller than the number. */
@@ -219,7 +222,7 @@ function FoodCard({ food, onPurchase, onCorrect, onEditReserve }: CardProps) {
         <>
           <div className={styles.amountRow}>
             <p className={styles.amount}>
-              <span className={styles.amountLabel}>Il reste ≈</span>
+              <span className={styles.amountLabel}>{t("Il reste ≈")}</span>
               <span className={styles.amountValue}>
                 {amount}
                 {unit && <span className={styles.amountUnit}> {unit}</span>}
@@ -233,7 +236,7 @@ function FoodCard({ food, onPurchase, onCorrect, onEditReserve }: CardProps) {
           <div
             className={styles.bar}
             role="meter"
-            aria-label="Niveau du paquet en cours"
+            aria-label={t("Niveau du paquet en cours")}
             aria-valuemin={0}
             aria-valuemax={100}
             aria-valuenow={Math.round(progress * 100)}
@@ -251,7 +254,7 @@ function FoodCard({ food, onPurchase, onCorrect, onEditReserve }: CardProps) {
             <span>+ {formatReserve(food.reserveCount)}</span>
             {until && <span className={styles.reserveUntil}>{until}</span>}
           </p>
-          <button type="button" className={styles.iconButton} onClick={onEditReserve} aria-label="Modifier la réserve">
+          <button type="button" className={styles.iconButton} onClick={onEditReserve} aria-label={t("Modifier la réserve")}>
             <PencilIcon />
           </button>
         </div>
@@ -259,10 +262,10 @@ function FoodCard({ food, onPurchase, onCorrect, onEditReserve }: CardProps) {
 
       <div className={styles.actions}>
         <button type="button" className={styles.primary} onClick={onPurchase}>
-          + Achat
+          + {t("Achat")}
         </button>
         <button type="button" className={styles.secondary} onClick={onCorrect}>
-          {status.known ? "Corriger" : "Indiquer ce qu'il reste"}
+          {status.known ? t("Corriger") : t("Indiquer ce qu'il reste")}
         </button>
       </div>
     </section>

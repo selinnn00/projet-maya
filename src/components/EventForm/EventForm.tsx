@@ -14,6 +14,7 @@ import type { CareKind } from "../../lib/health";
 import care from "../CareForm/CareForm.module.css";
 import styles from "../StockForm/StockForm.module.css";
 import own from "./EventForm.module.css";
+import { t, type TextKey } from "../../lib/i18n";
 
 type Props = {
   initial: EventDraft;
@@ -27,7 +28,7 @@ type Props = {
   onRemove?: () => Promise<string | null>;
 };
 
-const PURPOSES: readonly { value: CareKind | null; label: string }[] = [
+const PURPOSES: readonly { value: CareKind | null; label: TextKey }[] = [
   { value: "vaccine", label: "Vaccin" },
   { value: "deworming", label: "Vermifuge" },
   { value: null, label: "Autre" },
@@ -79,7 +80,7 @@ export function EventForm({ initial, today, onSave, onDone, onRemove }: Props) {
   return (
     <form className={styles.form} onSubmit={(event) => void submit(event)} noValidate>
       {!onRemove && (
-        <div className={own.kinds} role="group" aria-label="Que veux-tu ajouter ?">
+        <div className={own.kinds} role="group" aria-label={t("Que veux-tu ajouter ?")}>
           {ENTRY_KINDS.map((value) => (
             <button
               key={value}
@@ -97,7 +98,7 @@ export function EventForm({ initial, today, onSave, onDone, onRemove }: Props) {
       {kind === "care" && (
         <div className={styles.field} role="group" aria-labelledby="care-label">
           <span id="care-label" className={styles.label}>
-            Quel soin ?
+            {t("Quel soin ?")}
           </span>
           <div className={own.three}>
             {CARE_CHOICES.map((value: CareChoice) => (
@@ -118,7 +119,7 @@ export function EventForm({ initial, today, onSave, onDone, onRemove }: Props) {
       {kind === "appointment" && (
         <div className={styles.field} role="group" aria-labelledby="purpose-label">
           <span id="purpose-label" className={styles.label}>
-            C'est pour
+            {t("C'est pour")}
           </span>
           <div className={own.three}>
             {PURPOSES.map(({ value, label }) => (
@@ -129,7 +130,7 @@ export function EventForm({ initial, today, onSave, onDone, onRemove }: Props) {
                 aria-pressed={value === draft.purpose}
                 onClick={() => change({ purpose: value })}
               >
-                {label}
+                {t(label)}
               </button>
             ))}
           </div>
@@ -138,13 +139,13 @@ export function EventForm({ initial, today, onSave, onDone, onRemove }: Props) {
 
       {((kind === "care" && draft.care === "other") || (kind === "appointment" && draft.purpose === null)) && (
         <label className={styles.field}>
-          <span className={styles.label}>{kind === "care" ? "Lequel ?" : "Motif (facultatif)"}</span>
+          <span className={styles.label}>{kind === "care" ? t("Lequel ?") : t("Motif (facultatif)")}</span>
           <input
             className={styles.input}
             type="text"
             value={draft.title}
             maxLength={80}
-            placeholder={kind === "care" ? "Gouttes dans les yeux…" : "Contrôle…"}
+            placeholder={kind === "care" ? t("Gouttes dans les yeux…") : t("Contrôle…")}
             onChange={(event) => change({ title: event.target.value })}
           />
         </label>
@@ -154,7 +155,7 @@ export function EventForm({ initial, today, onSave, onDone, onRemove }: Props) {
         <>
           <div className={own.when}>
             <label className={styles.field}>
-              <span className={styles.label}>Jour</span>
+              <span className={styles.label}>{t("Jour")}</span>
               <input
                 className={styles.input}
                 type="date"
@@ -165,7 +166,7 @@ export function EventForm({ initial, today, onSave, onDone, onRemove }: Props) {
             </label>
             {kind === "appointment" && (
               <label className={styles.field}>
-                <span className={styles.label}>Heure</span>
+                <span className={styles.label}>{t("Heure")}</span>
                 <input
                   className={styles.input}
                   type="time"
@@ -178,7 +179,7 @@ export function EventForm({ initial, today, onSave, onDone, onRemove }: Props) {
 
           {kind === "weighing" && (
             <label className={styles.field}>
-              <span className={styles.label}>Poids</span>
+              <span className={styles.label}>{t("Poids")}</span>
               <span className={styles.withUnit}>
                 <input
                   className={styles.input}
@@ -193,7 +194,7 @@ export function EventForm({ initial, today, onSave, onDone, onRemove }: Props) {
           )}
 
           <label className={styles.field}>
-            <span className={styles.label}>{kind === "note" ? "Ta remarque" : "Note (facultatif)"}</span>
+            <span className={styles.label}>{kind === "note" ? t("Ta remarque") : t("Note (facultatif)")}</span>
             <textarea
               className={`${styles.input} ${own.note}`}
               value={draft.note}
@@ -214,13 +215,13 @@ export function EventForm({ initial, today, onSave, onDone, onRemove }: Props) {
 
       {kind !== null && (
         <button type="submit" className={styles.save} disabled={busy}>
-          Enregistrer
+          {t("Enregistrer")}
         </button>
       )}
 
       {onRemove && (
         <button type="button" className={care.remove} onClick={() => void remove()} disabled={busy}>
-          {confirmRemove ? "Confirmer la suppression" : "Supprimer"}
+          {confirmRemove ? t("Confirmer la suppression") : t("Supprimer")}
         </button>
       )}
     </form>

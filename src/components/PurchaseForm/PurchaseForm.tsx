@@ -3,6 +3,7 @@ import { parseGrams } from "../../lib/feeding";
 import { PACKAGE_SIZE_CHOICES, formatStockQuantity, validatePurchase } from "../../lib/stock";
 import type { MealUnit } from "../../lib/meals";
 import styles from "../StockForm/StockForm.module.css";
+import { t } from "../../lib/i18n";
 
 type Props = {
   unit: MealUnit;
@@ -48,7 +49,7 @@ export function PurchaseForm({ unit, packageSize, onSave, onDone }: Props) {
   return (
     <form className={styles.form} onSubmit={(event) => void submit(event)} noValidate>
       <fieldset className={styles.field}>
-        <legend className={styles.label}>Taille du paquet</legend>
+        <legend className={styles.label}>{t("Taille du paquet")}</legend>
         <div className={styles.sizes}>
           {choices.map((choice) => (
             <button
@@ -73,7 +74,7 @@ export function PurchaseForm({ unit, packageSize, onSave, onDone }: Props) {
               setError(null);
             }}
           >
-            Autre
+            {t("Autre")}
           </button>
         </div>
         {size === "other" && (
@@ -82,31 +83,31 @@ export function PurchaseForm({ unit, packageSize, onSave, onDone }: Props) {
               className={styles.input}
               type="text"
               inputMode={unit === "g" ? "decimal" : "numeric"}
-              aria-label="Autre taille de paquet"
+              aria-label={t("Autre taille de paquet")}
               value={otherText}
               onChange={(event) => {
                 setOtherText(event.target.value);
                 setError(null);
               }}
             />
-            <span className={styles.unit}>{unit === "g" ? "kg" : "sachets"}</span>
+            <span className={styles.unit}>{unit === "g" ? "kg" : t("sachets")}</span>
           </span>
         )}
         {size === "other" && (
-          <span className={styles.hint}>{unit === "g" ? "En kilos, par exemple 1,5." : "Nombre de sachets, par exemple 1."}</span>
+          <span className={styles.hint}>{unit === "g" ? t("En kilos, par exemple 1,5.") : t("Nombre de sachets, par exemple 1.")}</span>
         )}
       </fieldset>
 
       <div className={styles.field}>
         <span className={styles.label} id="purchase-count">
-          Combien de paquets ?
+          {t("Combien de paquets ?")}
         </span>
         <div className={styles.stepper} role="group" aria-labelledby="purchase-count">
           <button
             type="button"
             className={styles.stepButton}
             onClick={() => setCount((value) => Math.max(1, value - 1))}
-            aria-label="Un paquet de moins"
+            aria-label={t("Un paquet de moins")}
           >
             −
           </button>
@@ -117,7 +118,7 @@ export function PurchaseForm({ unit, packageSize, onSave, onDone }: Props) {
             type="button"
             className={styles.stepButton}
             onClick={() => setCount((value) => Math.min(20, value + 1))}
-            aria-label="Un paquet de plus"
+            aria-label={t("Un paquet de plus")}
           >
             +
           </button>
@@ -125,8 +126,9 @@ export function PurchaseForm({ unit, packageSize, onSave, onDone }: Props) {
       </div>
 
       <p className={styles.hint}>
-        {count > 1 ? "Les paquets vont" : "Le paquet va"} en réserve. Le suivant s'ouvre tout seul quand celui en
-        cours ne suffit plus pour la journée.
+        {count > 1
+          ? t("Les paquets vont en réserve. Le suivant s'ouvre tout seul quand celui en cours ne suffit plus pour la journée.")
+          : t("Le paquet va en réserve. Le suivant s'ouvre tout seul quand celui en cours ne suffit plus pour la journée.")}
       </p>
 
       {error && (
@@ -136,7 +138,7 @@ export function PurchaseForm({ unit, packageSize, onSave, onDone }: Props) {
       )}
 
       <button type="submit" className={styles.save} disabled={busy}>
-        Enregistrer l'achat
+        {t("Enregistrer l'achat")}
       </button>
     </form>
   );

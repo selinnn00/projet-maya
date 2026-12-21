@@ -3,6 +3,7 @@ import { parseGrams } from "../../lib/feeding";
 import type { MealUnit } from "../../lib/meals";
 import { validateCorrection } from "../../lib/stock";
 import styles from "../StockForm/StockForm.module.css";
+import { t } from "../../lib/i18n";
 
 type Props = {
   unit: MealUnit;
@@ -39,7 +40,7 @@ export function StockCorrectionForm({ unit, onSave, onDone }: Props) {
   return (
     <form className={styles.form} onSubmit={(event) => void submit(event)} noValidate>
       <label className={styles.field}>
-        <span className={styles.label}>Il reste combien ?</span>
+        <span className={styles.label}>{t("Il reste combien ?")}</span>
         <span className={styles.withUnit}>
           <input
             className={styles.input}
@@ -51,11 +52,12 @@ export function StockCorrectionForm({ unit, onSave, onDone }: Props) {
               setError(null);
             }}
           />
-          <span className={styles.unit}>{unit === "g" ? "g" : "sachets"}</span>
+          <span className={styles.unit}>{unit === "g" ? "g" : t("sachets")}</span>
         </span>
         <span className={styles.hint}>
-          {unit === "g" ? "En grammes, dans le sac entamé." : "Par quart de sachet : 5,5 pour cinq et demi."} Sans la
-          portion du jour déjà préparée, ni les paquets en réserve.
+          {unit === "g"
+            ? t("En grammes, dans le sac entamé. Sans la portion du jour déjà préparée, ni les paquets en réserve.")
+            : t("Par quart de sachet : 5,5 pour cinq et demi. Sans la portion du jour déjà préparée, ni les paquets en réserve.")}
         </span>
       </label>
 
@@ -66,7 +68,7 @@ export function StockCorrectionForm({ unit, onSave, onDone }: Props) {
       )}
 
       <button type="submit" className={styles.save} disabled={busy}>
-        Enregistrer
+        {t("Enregistrer")}
       </button>
     </form>
   );

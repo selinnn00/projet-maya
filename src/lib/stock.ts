@@ -15,6 +15,7 @@
 import { addDays, toLocalDateString } from "./dateTime";
 import { mealLabel, type MealUnit } from "./meals";
 import { supabase } from "./supabase";
+import { formatDate, formatNumber, t, translated } from "./i18n";
 
 export type StockMovement = {
   id: string;
@@ -85,7 +86,7 @@ export type FoodStock = {
   reservePackages: ReservePackage[];
 };
 
-export const STOCK_MESSAGES = {
+export const STOCK_MESSAGES = translated({
   loadFailed: "Impossible de charger les stocks.",
   saveFailed: "Impossible d'enregistrer. Réessaie.",
   noFood: "Aucun aliment enregistré pour l'instant.",
@@ -96,7 +97,7 @@ export const STOCK_MESSAGES = {
   pouchWhole: "Indique un nombre entier de sachets.",
   countInvalid: "Indique un nombre de paquets entre 1 et 20.",
   sizeInvalid: "Indique une taille de paquet valable.",
-} as const;
+});
 
 /** Common package sizes offered as buttons: grams for kibble, pouches for wet food. */
 export const PACKAGE_SIZE_CHOICES: Readonly<Record<MealUnit, readonly number[]>> = {
@@ -239,41 +240,38 @@ export function computeStockStatus(movements: StockMovement[], dailyConsumption:
   return stockStatusFrom(simulateStock(movements, dailyConsumption, today), dailyConsumption, today);
 }
 
-const numberFormat = new Intl.NumberFormat("fr-FR", { maximumFractionDigits: 1 });
 const QUARTERS = ["", "¼", "½", "¾"];
 
 /** "850 g", "1,2 kg", "¾ sachet", "6 ½ sachets" (pouches rounded down to a quarter). */
 export function formatStockQuantity(quantity: number, unit: MealUnit): string {
   if (unit === "g") {
-    if (quantity >= 1000) return `${numberFormat.format(Math.floor(quantity / 100) / 10)}\u00a0kg`;
+    if (quantity >= 1000) return `${formatNumber(Math.floor(quantity / 100) / 10, { maximumFractionDigits: 1 })}\u00a0kg`;
     return `${Math.round(quantity)}\u00a0g`;
   }
   const quarters = Math.floor(round(quantity * 4));
   const whole = Math.floor(quarters / 4);
   const fraction = QUARTERS[quarters % 4];
-  if (whole === 0) return fraction ? `${fraction} sachet` : "0 sachet";
+  if (whole === 0) return t("{amount} sachet", { amount: fraction || "0" });
   const amount = fraction ? `${whole}\u00a0${fraction}` : String(whole);
-  return `${amount} sachet${whole >= 2 || (whole === 1 && fraction) ? "s" : ""}`;
+  return whole >= 2 || (whole === 1 && fraction) ? t("{amount} sachets", { amount }) : t("{amount} sachet", { amount });
 }
 
 /** "1 jour", "30 jours". */
 export function formatDaysLeft(days: number): string {
-  return days === 1 ? "1 jour" : `${days} jours`;
+  return days === 1 ? t("1 jour") : t("{days} jours", { days });
 }
-
-const endDateFormat = new Intl.DateTimeFormat("fr-FR", { day: "numeric", month: "long" });
 
 /** "jusqu'au 23 décembre". */
 export function formatEndDate(isoDate: string): string {
   const [year, month, day] = isoDate.split("-").map(Number);
-  return `jusqu'au ${endDateFormat.format(new Date(year, month - 1, day))}`;
+  return t("jusqu'au {date}", { date: formatDate(new Date(year, month - 1, day), { day: "numeric", month: "long" }) });
 }
 
 /** Text shown with the alert colors; null when everything is fine. */
 export function levelLabel(level: StockLevel): string | null {
-  if (level === "soon") return "Bientôt à racheter";
-  if (level === "urgent") return "À racheter vite";
-  if (level === "empty") return "Épuisé";
+  if (level === "soon") return t("Bientôt à racheter");
+  if (level === "urgent") return t("À racheter vite");
+  if (level === "empty") return t("Épuisé");
   return null;
 }
 
@@ -285,7 +283,7 @@ export function stockProgress(remaining: number, packageSize: number): number {
 
 /** "1 paquet en réserve", "2 paquets en réserve". */
 export function formatReserve(count: number): string {
-  return count === 1 ? "1 paquet en réserve" : `${count} paquets en réserve`;
+  return count === 1 ? t("1 paquet en réserve") : t("{count} paquets en réserve", { count });
 }
 
 // --- Database -------------------------------------------------------------

@@ -3,6 +3,7 @@ import type { MealUnit } from "../../lib/meals";
 import { formatStockQuantity, type ReservePackage } from "../../lib/stock";
 import formStyles from "../StockForm/StockForm.module.css";
 import styles from "./ReserveList.module.css";
+import { t } from "../../lib/i18n";
 
 type Props = {
   unit: MealUnit;
@@ -37,12 +38,12 @@ export function ReserveList({ unit, packages, onRemove }: Props) {
               onClick={() => void remove(pack.id)}
               disabled={removing !== null}
             >
-              Retirer
+              {t("Retirer")}
             </button>
           </li>
         ))}
       </ul>
-      <p className={formStyles.hint}>Retire un paquet qui n'est plus dans ta réserve.</p>
+      <p className={formStyles.hint}>{t("Retire un paquet qui n'est plus dans ta réserve.")}</p>
       {error && (
         <p className={formStyles.error} role="alert">
           {error}

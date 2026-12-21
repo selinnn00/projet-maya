@@ -16,6 +16,7 @@ import {
 import { formatMealTime, formatQuantity } from "../../lib/meals";
 import { useMyCat } from "../../lib/useMyCat";
 import styles from "./Feeding.module.css";
+import { t } from "../../lib/i18n";
 
 type LoadState = { status: "loading" } | { status: "error" } | { status: "ready"; groups: FoodGroup[] };
 
@@ -58,11 +59,11 @@ export function Feeding() {
   return (
     <main className={styles.page}>
       <BackLink to="/more" />
-      <h1 className={styles.title}>Alimentation</h1>
+      <h1 className={styles.title}>{t("Alimentation")}</h1>
 
       {myCat.status === "error" && <p className={styles.error}>{CAT_MESSAGES.loadFailed}</p>}
       {myCat.status === "ready" && !myCat.cat && <p className={styles.muted}>{CAT_MESSAGES.noAccess}</p>}
-      {catId && state.status === "loading" && <p className={styles.muted}>Chargement…</p>}
+      {catId && state.status === "loading" && <p className={styles.muted}>{t("Chargement…")}</p>}
       {state.status === "error" && (
         <p className={styles.error} role="alert">
           {FEEDING_MESSAGES.loadFailed}
@@ -93,7 +94,7 @@ export function Feeding() {
                       type="button"
                       className={styles.row}
                       onClick={() => setEditing({ group, meal })}
-                      aria-label={`Modifier le repas de ${formatMealTime(meal.timeOfDay)}`}
+                      aria-label={t("Modifier le repas de {time}", { time: formatMealTime(meal.timeOfDay) })}
                     >
                       <span className={styles.time}>{formatMealTime(meal.timeOfDay)}</span>
                       <span className={styles.quantity}>{formatQuantity(meal.quantity, group.unit)}</span>
@@ -107,14 +108,14 @@ export function Feeding() {
             )}
 
             <button type="button" className={styles.add} onClick={() => setEditing({ group, meal: null })}>
-              + Ajouter un repas
+              + {t("Ajouter un repas")}
             </button>
           </section>
         ))}
 
       <BottomSheet
         open={editing !== null}
-        title={editing ? `${editing.meal ? "Modifier" : "Ajouter"} · ${editing.group.label}` : ""}
+        title={editing ? `${editing.meal ? t("Modifier") : t("Ajouter")} · ${editing.group.label}` : ""}
         onClose={closePanel}
       >
         {editing && (
