@@ -1,17 +1,15 @@
-// Today's date and time shown on the home screen, in French, at the phone's local time.
+// Today's date and time shown on the home screen, in the app's language, at the phone's local time.
 
-const dateFormat = new Intl.DateTimeFormat("fr-FR", { weekday: "long", day: "numeric", month: "long" });
-const timeFormat = new Intl.DateTimeFormat("fr-FR", { hour: "2-digit", minute: "2-digit" });
+import { capitalize, formatDate } from "./i18n";
 
 /** "Jeudi 17 décembre". */
 export function formatToday(now: Date): string {
-  const text = dateFormat.format(now);
-  return text.charAt(0).toUpperCase() + text.slice(1);
+  return capitalize(formatDate(now, { weekday: "long", day: "numeric", month: "long" }));
 }
 
 /** "00:13". */
 export function formatClock(now: Date): string {
-  return timeFormat.format(now);
+  return formatDate(now, { hour: "2-digit", minute: "2-digit" });
 }
 
 /** Milliseconds until the next whole minute (so a clock changes exactly on time). */

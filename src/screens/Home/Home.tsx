@@ -16,6 +16,7 @@ import { useNow } from "../../lib/useNow";
 import { useSession } from "../../lib/useSession";
 import { useShopping } from "../../lib/useShopping";
 import styles from "./Home.module.css";
+import { t } from "../../lib/i18n";
 
 /** Syringe (line icon; drawing from Tabler Icons, MIT), before a vaccine reminder. */
 function SyringeIcon() {
@@ -104,7 +105,7 @@ export function Home() {
       <header className={styles.header}>
         <h1 className={styles.greeting}>{formatGreeting(now, firstName)}</h1>
         <Link className={styles.emergency} to="/emergency" viewTransition>
-          Urgence
+          {t("Urgence")}
         </Link>
       </header>
 

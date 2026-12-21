@@ -27,12 +27,22 @@
 
 .input {
   width: 100%;
+  /* iPhone Safari draws date and time fields at their own width, wider than the
+     screen: without this they overflow to the right. */
+  min-width: 0;
+  -webkit-appearance: none;
+  appearance: none;
   min-height: 48px;
   padding: 0 var(--space-3);
   background: var(--color-bg);
   border: 1px solid var(--color-border);
   border-radius: var(--radius-sm);
   font-weight: 700;
+}
+
+/* The date or time inside the field, on the left like typed text (centered by Safari). */
+.input::-webkit-date-and-time-value {
+  text-align: left;
 }
 
 .input:focus {

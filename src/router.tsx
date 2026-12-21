@@ -10,6 +10,7 @@ import { Health } from "./screens/Health/Health";
 import { Home } from "./screens/Home/Home";
 import { Login } from "./screens/Login/Login";
 import { More } from "./screens/More/More";
+import { Settings } from "./screens/Settings/Settings";
 import { Stock } from "./screens/Stock/Stock";
 import { Welcome } from "./screens/Welcome/Welcome";
 
@@ -42,7 +43,7 @@ export const router = createBrowserRouter([
   // Screens without the tab bar, with a back link.
   { path: "/emergency", element: signedIn(<Emergency />) },
   { path: "/feeding", element: signedIn(<Feeding />) },
-  { path: "/settings", element: signedIn(<ComingSoon title="Réglages" backTo="/more" />) },
+  { path: "/settings", element: signedIn(<Settings />) },
   { path: "/members", element: signedIn(<ComingSoon title="Membres" backTo="/more" />) },
   { path: "*", element: <Navigate to="/" replace /> },
 ]);

@@ -2,6 +2,7 @@ import { useState, type FormEvent } from "react";
 import { POUCH_CHOICES, parseGrams, validateMeal } from "../../lib/feeding";
 import { formatQuantity, type MealUnit } from "../../lib/meals";
 import styles from "./MealEditor.module.css";
+import { t } from "../../lib/i18n";
 
 type Props = {
   unit: MealUnit;
@@ -51,7 +52,7 @@ export function MealEditor({ unit, initial, onSave, onDelete, onDone }: Props) {
   return (
     <form className={styles.form} onSubmit={(event) => void submit(event)} noValidate>
       <label className={styles.field}>
-        <span className={styles.label}>Heure</span>
+        <span className={styles.label}>{t("Heure")}</span>
         <input
           className={styles.input}
           type="time"
@@ -66,7 +67,7 @@ export function MealEditor({ unit, initial, onSave, onDelete, onDone }: Props) {
 
       {unit === "g" ? (
         <label className={styles.field}>
-          <span className={styles.label}>Quantité</span>
+          <span className={styles.label}>{t("Quantité")}</span>
           <span className={styles.withUnit}>
             <input
               className={styles.input}
@@ -84,7 +85,7 @@ export function MealEditor({ unit, initial, onSave, onDelete, onDone }: Props) {
         </label>
       ) : (
         <fieldset className={styles.field}>
-          <legend className={styles.label}>Quantité</legend>
+          <legend className={styles.label}>{t("Quantité")}</legend>
           <div className={styles.choices}>
             {POUCH_CHOICES.map((choice) => (
               <button
@@ -111,25 +112,25 @@ export function MealEditor({ unit, initial, onSave, onDelete, onDone }: Props) {
       )}
 
       <button type="submit" className={styles.save} disabled={busy}>
-        {initial ? "Enregistrer" : "Ajouter ce repas"}
+        {initial ? t("Enregistrer") : t("Ajouter ce repas")}
       </button>
 
       {onDelete &&
         (confirmingDelete ? (
           <div className={styles.confirm}>
-            <p className={styles.confirmText}>Supprimer ce repas pour de bon ?</p>
+            <p className={styles.confirmText}>{t("Supprimer ce repas pour de bon ?")}</p>
             <div className={styles.confirmButtons}>
               <button type="button" className={styles.cancel} onClick={() => setConfirmingDelete(false)}>
-                Annuler
+                {t("Annuler")}
               </button>
               <button type="button" className={styles.danger} disabled={busy} onClick={() => void remove()}>
-                Supprimer
+                {t("Supprimer")}
               </button>
             </div>
           </div>
         ) : (
           <button type="button" className={styles.deleteLink} onClick={() => setConfirmingDelete(true)}>
-            Supprimer ce repas
+            {t("Supprimer ce repas")}
           </button>
         ))}
     </form>

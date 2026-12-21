@@ -7,6 +7,7 @@ import {
   formatIdentity,
   formatLongDate,
   formatWeight,
+  mapAddress,
   telHref,
 } from "../../src/lib/emergency";
 
@@ -44,6 +45,26 @@ describe("directionsLinks", () => {
     expect(links.google).toBe(`https://www.google.com/maps/dir/?api=1&destination=${query}`);
     expect(links.waze).toBe(`https://waze.com/ul?q=${query}&navigate=yes`);
     expect(links.apple).toBe(`https://maps.apple.com/?daddr=${query}`);
+  });
+});
+
+describe("mapAddress", () => {
+  it("leaves out the name before the street", () => {
+    expect(mapAddress("Cabinet SibVet, Chaussée de Bastogne 32C, 6640 Sibret")).toBe(
+      "Chaussée de Bastogne 32C, 6640 Sibret",
+    );
+  });
+
+  it("keeps an address that starts with the street", () => {
+    expect(mapAddress("Chaussée de Bastogne 32C, 6640 Sibret")).toBe("Chaussée de Bastogne 32C, 6640 Sibret");
+  });
+
+  it("keeps everything when no part has a number", () => {
+    expect(mapAddress("Cabinet SibVet, Sibret")).toBe("Cabinet SibVet, Sibret");
+  });
+
+  it("is what the map links search for", () => {
+    expect(directionsLinks("Cabinet SibVet, 6640 Sibret").waze).toBe("https://waze.com/ul?q=6640%20Sibret&navigate=yes");
   });
 });
 

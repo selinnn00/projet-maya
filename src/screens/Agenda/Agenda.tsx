@@ -28,6 +28,7 @@ import { useNow } from "../../lib/useNow";
 import { useSession } from "../../lib/useSession";
 import { useShopping } from "../../lib/useShopping";
 import styles from "./Agenda.module.css";
+import { t } from "../../lib/i18n";
 
 /** The open panel: a new event on the selected day, or an event to edit. */
 type Panel = { mode: "new" } | { mode: "edit"; event: AgendaEvent } | null;
@@ -65,14 +66,14 @@ export function Agenda() {
   return (
     <main className={styles.page}>
       <header className={styles.header}>
-        <h1 className={styles.title}>Agenda</h1>
+        <h1 className={styles.title}>{t("Agenda")}</h1>
         {selected !== today && (
           <button type="button" className={styles.todayButton} onClick={() => setPicked(null)}>
-            Aujourd'hui
+            {t("Aujourd'hui")}
           </button>
         )}
         {catId && (
-          <button type="button" className={styles.add} onClick={() => setPanel({ mode: "new" })} aria-label="Ajouter">
+          <button type="button" className={styles.add} onClick={() => setPanel({ mode: "new" })} aria-label={t("Ajouter")}>
             +
           </button>
         )}
@@ -96,7 +97,7 @@ export function Agenda() {
             <h2 id="day-title" className={styles.dayTitle}>
               {formatDay(selected)}
             </h2>
-            {state.status === "loading" && <p className={styles.muted}>Chargement…</p>}
+            {state.status === "loading" && <p className={styles.muted}>{t("Chargement…")}</p>}
             {state.status === "error" && (
               <p className={styles.error} role="alert">
                 {AGENDA_MESSAGES.loadFailed}
@@ -124,7 +125,7 @@ export function Agenda() {
 
       <BottomSheet
         open={panel !== null}
-        title={panel?.mode === "edit" ? "Modifier" : "Ajouter"}
+        title={panel?.mode === "edit" ? t("Modifier") : t("Ajouter")}
         onClose={() => setPanel(null)}
       >
         {panel?.mode === "new" && catId && (

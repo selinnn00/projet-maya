@@ -11,6 +11,7 @@
 import { dayBounds } from "./meals";
 import type { FoodStock } from "./stock";
 import { supabase } from "./supabase";
+import { capitalize, lowerCase, t, translated } from "./i18n";
 
 /** A shopping_item row, as the app uses it. */
 export type ShoppingRow = {
@@ -29,13 +30,13 @@ export type ShoppingEntry =
   | { kind: "item"; id: string; label: string }
   | { kind: "bought"; id: string; label: string; byName: string | null; byMe: boolean; free: boolean };
 
-export const SHOPPING_MESSAGES = {
+export const SHOPPING_MESSAGES = translated({
   loadFailed: "Impossible de charger la liste de courses.",
   saveFailed: "Impossible d'enregistrer. Réessaie.",
   labelMissing: "Écris ce qu'il faut acheter.",
   labelTooLong: "C'est un peu long : 80 caractères au plus.",
   empty: "Rien à acheter pour l'instant.",
-} as const;
+});
 
 const MAX_LABEL = 80;
 
@@ -67,7 +68,8 @@ export function buildShoppingList(
     .map((row) => ({
       kind: "bought",
       id: row.id,
-      label: row.label,
+      // A food bought from the list shows its name in the current language, not the one saved then.
+      label: foods.find((food) => food.productId === row.productId)?.label ?? row.label,
       byName: row.purchasedBy ? (firstNames.get(row.purchasedBy) ?? null) : null,
       byMe: row.purchasedBy === myUserId,
       free: row.productId === null,
@@ -83,18 +85,19 @@ export function countToBuy(entries: ShoppingEntry[]): number {
 
 /** The words after the badge's number: "chose à acheter", "choses à acheter". */
 export function toBuyWords(count: number): string {
-  return count === 1 ? "chose à acheter" : "choses à acheter";
+  return count === 1 ? t("chose à acheter") : t("choses à acheter");
 }
 
 /** "Acheté par Maman", "Acheté par toi", or "Acheté" if the buyer is unknown. */
 export function formatBoughtBy(entry: { byName: string | null; byMe: boolean }): string {
-  if (entry.byMe) return "Acheté par toi";
-  return entry.byName ? `Acheté par ${entry.byName}` : "Acheté";
+  if (entry.byMe) return t("Acheté par toi");
+  return entry.byName ? t("Acheté par {name}", { name: entry.byName }) : t("Acheté");
 }
 
 /** "Plus de croquettes", "Plus de pâtée": the red Accueil alert for a food at zero. */
 export function outOfStockLabel(foodLabel: string): string {
-  return `Plus de ${foodLabel.toLocaleLowerCase("fr-FR")}`;
+  // Lower case inside the sentence ("Plus de croquettes"), capital at its start in every language.
+  return capitalize(t("Plus de {food}", { food: lowerCase(foodLabel) }));
 }
 
 /** A French error for the "Ajouter un article" field, or null. */

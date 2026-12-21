@@ -2,12 +2,14 @@
 // (user_metadata.first_name) and is copied to member.first_name, which other
 // members read (e.g. "✓ Maman" on a checked meal).
 
+import { translated } from "./i18n";
+
 export const FIRST_NAME_MAX_LENGTH = 30;
 
-export const FIRST_NAME_MESSAGES = {
+export const FIRST_NAME_MESSAGES = translated({
   empty: "Écris ton prénom.",
   saveFailed: "Impossible d'enregistrer ton prénom. Réessaie.",
-} as const;
+});
 
 /** Trims, collapses spaces and caps the length; null if nothing is left. */
 export function normalizeFirstName(input: string): string | null {

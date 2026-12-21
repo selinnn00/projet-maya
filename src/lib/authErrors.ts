@@ -1,19 +1,21 @@
 // Turns Supabase Auth errors into French messages for the login screen.
 // Kept free of the Supabase client so it can be unit tested.
 
+import { translated } from "./i18n";
+
 export type AuthErrorLike = {
   code?: string;
   status?: number;
 };
 
-export const LOGIN_MESSAGES = {
+export const LOGIN_MESSAGES = translated({
   notInvited: "Cet e-mail ne fait pas partie de la liste des invités.",
   invalidEmail: "Cette adresse e-mail n'est pas valide.",
   tooManyRequests: "Trop de demandes. Réessaie dans quelques minutes.",
   wrongCode: "Code incorrect ou expiré.",
   sendFailed: "Impossible d'envoyer le code. Réessaie.",
   verifyFailed: "Impossible de vérifier le code. Réessaie.",
-} as const;
+});
 
 /** Message for a failed "send me a code" request. */
 export function sendCodeErrorMessage(error: AuthErrorLike): string {

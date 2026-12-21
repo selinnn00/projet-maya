@@ -1,8 +1,9 @@
 import type { ReactNode } from "react";
 import { NavLink } from "react-router";
 import styles from "./BottomNav.module.css";
+import { t, type TextKey } from "../../lib/i18n";
 
-type Tab = { to: string; label: string; icon: ReactNode };
+type Tab = { to: string; label: TextKey; icon: ReactNode };
 
 // Simple line icons (24×24, stroke = current text color), no icon library.
 const TABS: readonly Tab[] = [
@@ -47,7 +48,7 @@ const TABS: readonly Tab[] = [
 /** Bottom tab bar: Accueil, Agenda, Stocks, Santé, Plus. */
 export function BottomNav() {
   return (
-    <nav className={styles.nav} aria-label="Navigation principale">
+    <nav className={styles.nav} aria-label={t("Navigation principale")}>
       {TABS.map((tab) => (
         <NavLink
           key={tab.to}
@@ -68,7 +69,7 @@ export function BottomNav() {
           >
             {tab.icon}
           </svg>
-          <span>{tab.label}</span>
+          <span>{t(tab.label)}</span>
         </NavLink>
       ))}
     </nav>

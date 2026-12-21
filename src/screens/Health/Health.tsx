@@ -22,11 +22,12 @@ import { useHealth } from "../../lib/useHealth";
 import { useMyCat } from "../../lib/useMyCat";
 import { useNow } from "../../lib/useNow";
 import styles from "./Health.module.css";
+import { t, type TextKey } from "../../lib/i18n";
 
-const RECORD_LABELS: Readonly<Record<CareKind, string>> = {
+const RECORD_LABELS = {
   vaccine: "Enregistrer un vaccin",
   deworming: "Enregistrer un vermifuge",
-};
+} as const satisfies Record<CareKind, TextKey>;
 
 /** The open panel: a new vaccine or deworming, or a line of the history to edit. */
 type Panel = { mode: "new"; kind: CareKind } | { mode: "edit"; record: CareRecord } | null;
@@ -47,11 +48,11 @@ export function Health() {
 
   return (
     <main className={styles.page}>
-      <h1 className={styles.title}>Santé</h1>
+      <h1 className={styles.title}>{t("Santé")}</h1>
 
       {myCat.status === "error" && <p className={styles.error}>{CAT_MESSAGES.loadFailed}</p>}
       {myCat.status === "ready" && !myCat.cat && <p className={styles.muted}>{CAT_MESSAGES.noAccess}</p>}
-      {catId && state.status === "loading" && <p className={styles.muted}>Chargement…</p>}
+      {catId && state.status === "loading" && <p className={styles.muted}>{t("Chargement…")}</p>}
       {state.status === "error" && (
         <p className={styles.error} role="alert">
           {HEALTH_MESSAGES.loadFailed}
@@ -78,7 +79,13 @@ export function Health() {
 
       <BottomSheet
         open={panel !== null}
-        title={panel && panelKind ? `${panel.mode === "edit" ? "Modifier · " : ""}${CARE_INFO[panelKind].label}` : ""}
+        title={
+          panel && panelKind
+            ? panel.mode === "edit"
+              ? t("Modifier · {care}", { care: CARE_INFO[panelKind].label })
+              : CARE_INFO[panelKind].label
+            : ""
+        }
         onClose={() => setPanel(null)}
       >
         {panel?.mode === "new" && catId && (
@@ -123,7 +130,7 @@ function CareCard({ status, today, onRecord }: CardProps) {
       {status.last ? (
         <div className={styles.dates}>
           <p className={styles.next}>
-            <span className={styles.dateLabel}>Prochain</span>
+            <span className={styles.dateLabel}>{t("Prochain")}</span>
             <span className={styles.nextValue}>
               {status.nextDate ? formatCareDate(status.nextDate, today) : HEALTH_MESSAGES.noNext}
             </span>
@@ -133,7 +140,7 @@ function CareCard({ status, today, onRecord }: CardProps) {
               <span className={styles.lastDue}>{formatDue(status.daysLeft)}</span>
             )}
             <span>
-              Dernier <strong className={styles.lastValue}>{formatCareDate(status.last.doneOn, today)}</strong>
+              {t("Dernier")} <strong className={styles.lastValue}>{formatCareDate(status.last.doneOn, today)}</strong>
             </span>
           </p>
         </div>
@@ -142,7 +149,7 @@ function CareCard({ status, today, onRecord }: CardProps) {
       )}
 
       <button type="button" className={styles.primary} onClick={onRecord}>
-        {RECORD_LABELS[status.kind]}
+        {t(RECORD_LABELS[status.kind])}
       </button>
     </section>
   );
@@ -167,7 +174,7 @@ function History({ records, today, onEdit }: HistoryProps) {
   return (
     <section className={styles.card} aria-labelledby="history-title">
       <h2 id="history-title" className={styles.cardTitle}>
-        Historique
+        {t("Historique")}
       </h2>
       {records.length === 0 ? (
         <p className={styles.muted}>{HEALTH_MESSAGES.noHistory}</p>
@@ -179,7 +186,7 @@ function History({ records, today, onEdit }: HistoryProps) {
                 type="button"
                 className={styles.historyRow}
                 onClick={() => onEdit(record)}
-                aria-label={`Modifier : ${CARE_INFO[record.kind].label} du ${formatCareDate(record.doneOn, today)}`}
+                aria-label={t("Modifier : {care} du {date}", { care: CARE_INFO[record.kind].label, date: formatCareDate(record.doneOn, today) })}
               >
                 <span className={styles.historyText}>
                   <span className={styles.historyKind}>{CARE_INFO[record.kind].label}</span>

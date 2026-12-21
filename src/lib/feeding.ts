@@ -7,6 +7,7 @@ import { forgetCache } from "./cache";
 import { formatQuantity, mealLabel, type MealUnit } from "./meals";
 import { recordRationCheckpoint } from "./stock";
 import { supabase } from "./supabase";
+import { t, translated } from "./i18n";
 
 export type PlannedMeal = {
   id: string;
@@ -28,7 +29,7 @@ export type FoodGroup = {
   dailyTotal: number;
 };
 
-export const FEEDING_MESSAGES = {
+export const FEEDING_MESSAGES = translated({
   loadFailed: "Impossible de charger les repas.",
   saveFailed: "Impossible d'enregistrer. Réessaie.",
   deleteFailed: "Impossible de supprimer ce repas. Réessaie.",
@@ -38,7 +39,7 @@ export const FEEDING_MESSAGES = {
   quantityInvalid: "Indique une quantité supérieure à zéro.",
   quantityTooHigh: "Cette quantité semble trop grande.",
   gramsWhole: "Indique un nombre de grammes entier, sans virgule.",
-} as const;
+});
 
 /** Pouch amounts offered as buttons for wet food. */
 export const POUCH_CHOICES = [0.25, 0.5, 0.75, 1] as const;
@@ -86,7 +87,7 @@ export function buildFoodGroups(products: ProductRow[]): FoodGroup[] {
 
 /** "40 g / jour", "½ sachet / jour"; "Aucun repas" when nothing is planned. */
 export function formatDailyTotal(total: number, unit: MealUnit): string {
-  return total > 0 ? `${formatQuantity(total, unit)} / jour` : "Aucun repas";
+  return total > 0 ? t("{quantity} / jour", { quantity: formatQuantity(total, unit) }) : t("Aucun repas");
 }
 
 /** A French error for the meal form, or null if it can be saved. */

@@ -9,6 +9,7 @@ import {
 } from "../../lib/meals";
 import { useTodayMeals } from "../../lib/useTodayMeals";
 import styles from "./MealList.module.css";
+import { t } from "../../lib/i18n";
 
 type Props = {
   catId: string;
@@ -55,10 +56,10 @@ export function MealList({ catId, myUserId, now }: Props) {
   return (
     <section className={styles.card} aria-labelledby="meals-title">
       <h2 id="meals-title" className={styles.title}>
-        Repas du jour
+        {t("Repas du jour")}
       </h2>
 
-      {state.status === "loading" && <p className={styles.muted}>Chargement…</p>}
+      {state.status === "loading" && <p className={styles.muted}>{t("Chargement…")}</p>}
       {state.status === "error" && <p className={styles.error}>{MEAL_MESSAGES.loadFailed}</p>}
       {state.status === "ready" && state.meals.length === 0 && <p className={styles.muted}>{MEAL_MESSAGES.none}</p>}
 
@@ -79,13 +80,15 @@ export function MealList({ catId, myUserId, now }: Props) {
                   aria-pressed={meal.check !== null}
                   aria-label={
                     meal.check
-                      ? `Repas de ${time} donné${meal.check.byName ? ` par ${meal.check.byName}` : ""}, toucher pour annuler`
-                      : `Donner le repas de ${time}`
+                      ? meal.check.byName
+                        ? t("Repas de {time} donné par {name}, toucher pour annuler", { time, name: meal.check.byName })
+                        : t("Repas de {time} donné, toucher pour annuler", { time })
+                      : t("Donner le repas de {time}", { time })
                   }
                   disabled={busyId === meal.id}
                   onClick={() => void toggle(meal)}
                 >
-                  {meal.check ? <span>{meal.check.byName ?? "Donné"}</span> : <FishIcon />}
+                  {meal.check ? <span>{meal.check.byName ?? t("Donné")}</span> : <FishIcon />}
                 </button>
               </li>
             );

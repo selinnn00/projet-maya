@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from "react";
 import { SHOPPING_MESSAGES, formatBoughtBy, type ShoppingEntry } from "../../lib/shopping";
 import styles from "./ShoppingList.module.css";
+import { t } from "../../lib/i18n";
 
 type Props = {
   entries: ShoppingEntry[];
@@ -74,7 +75,7 @@ export function ShoppingList({ entries, onCheckAuto, onCheck, onUncheck, onRemov
   return (
     <section className={styles.card} aria-labelledby="shopping-title">
       <h2 id="shopping-title" className={styles.title}>
-        À acheter
+        {t("À acheter")}
       </h2>
 
       {entries.length === 0 ? (
@@ -90,12 +91,12 @@ export function ShoppingList({ entries, onCheckAuto, onCheck, onUncheck, onRemov
                     className={styles.check}
                     onClick={() => onCheckAuto(entry.productId)}
                     disabled={busy}
-                    aria-label={`Acheté : ${entry.label}`}
+                    aria-label={t("Acheté : {item}", { item: entry.label })}
                   >
                     <span className={styles.box} />
                   </button>
                   <span className={styles.label}>{entry.label}</span>
-                  <span className={styles.fromStock} title="Ajouté depuis le stock">
+                  <span className={styles.fromStock} title={t("Ajouté depuis le stock")}>
                     <HourglassIcon />
                   </span>
                 </li>
@@ -109,7 +110,7 @@ export function ShoppingList({ entries, onCheckAuto, onCheck, onUncheck, onRemov
                     className={styles.check}
                     onClick={() => void run(() => onCheck(entry.id))}
                     disabled={busy}
-                    aria-label={`Acheté : ${entry.label}`}
+                    aria-label={t("Acheté : {item}", { item: entry.label })}
                   >
                     <span className={styles.box} />
                   </button>
@@ -119,7 +120,7 @@ export function ShoppingList({ entries, onCheckAuto, onCheck, onUncheck, onRemov
                     className={styles.remove}
                     onClick={() => void run(() => onRemove(entry.id))}
                     disabled={busy}
-                    aria-label={`Supprimer : ${entry.label}`}
+                    aria-label={t("Supprimer : {item}", { item: entry.label })}
                   >
                     <CrossIcon />
                   </button>
@@ -134,7 +135,7 @@ export function ShoppingList({ entries, onCheckAuto, onCheck, onUncheck, onRemov
                   onClick={() => void run(() => onUncheck(entry.id))}
                   // A food's purchase is undone in its card, not here.
                   disabled={busy || !entry.free}
-                  aria-label={`Remettre sur la liste : ${entry.label}`}
+                  aria-label={t("Remettre sur la liste : {item}", { item: entry.label })}
                 >
                   <span className={`${styles.box} ${styles.boxChecked}`}>
                     <CheckIcon />
@@ -156,15 +157,15 @@ export function ShoppingList({ entries, onCheckAuto, onCheck, onUncheck, onRemov
           type="text"
           value={text}
           maxLength={80}
-          aria-label="Ajouter un article"
-          placeholder="Ajouter un article"
+          aria-label={t("Ajouter un article")}
+          placeholder={t("Ajouter un article")}
           onChange={(event) => {
             setText(event.target.value);
             setError(null);
           }}
         />
         <button type="submit" className={styles.addButton} disabled={busy}>
-          Ajouter
+          {t("Ajouter")}
         </button>
       </form>
 
