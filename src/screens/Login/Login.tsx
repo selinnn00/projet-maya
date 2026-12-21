@@ -4,6 +4,7 @@ import { MayaIllustration } from "../../components/MayaIllustration/MayaIllustra
 import { LOGIN_CODE_LENGTH, sendLoginCode, verifyLoginCode } from "../../lib/auth";
 import { useSession } from "../../lib/useSession";
 import styles from "./Login.module.css";
+import { t } from "../../lib/i18n";
 
 type Step = "email" | "code";
 
@@ -37,7 +38,7 @@ export function Login() {
 
   async function handleResend() {
     setCode("");
-    if (await requestCode()) setInfo("Nouveau code envoyé.");
+    if (await requestCode()) setInfo(t("Nouveau code envoyé."));
   }
 
   async function handleCodeSubmit(event: FormEvent) {
@@ -66,7 +67,7 @@ export function Login() {
       {step === "email" ? (
         <form className={styles.card} onSubmit={handleEmailSubmit}>
           <label className={styles.label} htmlFor="email">
-            Ton adresse e-mail
+            {t("Ton adresse e-mail")}
           </label>
           <input
             id="email"
@@ -81,16 +82,16 @@ export function Login() {
           />
           {error && <p className={styles.error}>{error}</p>}
           <button className={styles.primaryButton} type="submit" disabled={busy}>
-            {busy ? "Envoi…" : "Recevoir mon code"}
+            {busy ? t("Envoi…") : t("Recevoir mon code")}
           </button>
         </form>
       ) : (
         <form className={styles.card} onSubmit={handleCodeSubmit}>
           <p className={styles.hint}>
-            Code envoyé à <strong>{email.trim()}</strong>
+            {t("Code envoyé à")} <strong>{email.trim()}</strong>
           </p>
           <label className={styles.label} htmlFor="code">
-            Code reçu par e-mail
+            {t("Code reçu par e-mail")}
           </label>
           <input
             id="code"
@@ -111,14 +112,14 @@ export function Login() {
             type="submit"
             disabled={busy || code.length !== LOGIN_CODE_LENGTH}
           >
-            {busy ? "Vérification…" : "Se connecter"}
+            {busy ? t("Vérification…") : t("Se connecter")}
           </button>
           <div className={styles.actions}>
             <button className={styles.linkButton} type="button" onClick={handleResend} disabled={busy}>
-              Renvoyer le code
+              {t("Renvoyer le code")}
             </button>
             <button className={styles.linkButton} type="button" onClick={handleChangeEmail} disabled={busy}>
-              Changer d'e-mail
+              {t("Changer d'e-mail")}
             </button>
           </div>
         </form>

@@ -1,9 +1,10 @@
 import { BackLink } from "../../components/BackLink/BackLink";
 import { MayaIllustration } from "../../components/MayaIllustration/MayaIllustration";
 import styles from "./ComingSoon.module.css";
+import { t, type TextKey } from "../../lib/i18n";
 
 type Props = {
-  title: string;
+  title: TextKey;
   /** Shows a "Retour" link to this path (screens outside the tab bar). */
   backTo?: string;
 };
@@ -15,8 +16,8 @@ export function ComingSoon({ title, backTo }: Props) {
       {backTo && <BackLink to={backTo} />}
       <div className={styles.content}>
         <MayaIllustration />
-        <h1 className={styles.title}>{title}</h1>
-        <p className={styles.text}>Bientôt disponible</p>
+        <h1 className={styles.title}>{t(title)}</h1>
+        <p className={styles.text}>{t("Bientôt disponible")}</p>
       </div>
     </main>
   );

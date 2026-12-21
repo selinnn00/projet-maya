@@ -9,6 +9,7 @@
 
 import { addDays, formatClock, toLocalDateString } from "./dateTime";
 import { formatWeight } from "./emergency";
+import { capitalize, formatDate, t, translated, type TextKey } from "./i18n";
 import { CARE_INFO, CARE_KINDS, careStatus, type CareKind, type CareRecord } from "./health";
 import type { FoodStock } from "./stock";
 import { supabase } from "./supabase";
@@ -27,25 +28,31 @@ export type EntryKind = "appointment" | "care" | "note" | "weighing";
 
 export const ENTRY_KINDS: readonly EntryKind[] = ["appointment", "care", "note", "weighing"];
 
-export const ENTRY_LABELS: Readonly<Record<EntryKind, string>> = {
+export const ENTRY_LABELS: Readonly<Record<EntryKind, string>> = translated({
   appointment: "Rendez-vous",
   care: "Soin",
   note: "Remarque",
   weighing: "Pesée",
-};
+});
 
 /** Which care: nails are their own event type; brushing is a care titled "Brossage". */
 export type CareChoice = "nails" | "brushing" | "other";
 
 export const CARE_CHOICES: readonly CareChoice[] = ["nails", "brushing", "other"];
 
-export const CARE_CHOICE_LABELS: Readonly<Record<CareChoice, string>> = {
+export const CARE_CHOICE_LABELS: Readonly<Record<CareChoice, string>> = translated({
   nails: "Ongles",
   brushing: "Brossage",
   other: "Autre",
-};
+});
 
+/** Saved as is in the database (in French), translated when shown. */
 const BRUSHING_TITLE = "Brossage";
+
+const APPOINTMENT_TITLES = {
+  vaccine: "Rendez-vous vaccin",
+  deworming: "Rendez-vous vermifuge",
+} as const satisfies Record<CareKind, TextKey>;
 
 /** A row of the event table, except checked meals. */
 export type AgendaEvent = {
@@ -102,7 +109,7 @@ export type EventDraft = {
   weight: string;
 };
 
-export const AGENDA_MESSAGES = {
+export const AGENDA_MESSAGES = translated({
   loadFailed: "Impossible de charger l'agenda.",
   saveFailed: "Impossible d'enregistrer. Réessaie.",
   emptyDay: "Rien ce jour-là.",
@@ -116,7 +123,7 @@ export const AGENDA_MESSAGES = {
   noteMissing: "Écris ta remarque.",
   noteTooLong: "C'est un peu long : 2000 caractères au plus.",
   weightInvalid: "Indique un poids en kilos, par exemple 4,3.",
-} as const;
+});
 
 const MAX_WEIGHT_KG = 20;
 
@@ -149,22 +156,14 @@ function parseDay(isoDate: string): Date {
   return new Date(year, month - 1, day);
 }
 
-function capitalize(text: string): string {
-  return text.charAt(0).toUpperCase() + text.slice(1);
-}
-
-const monthFormat = new Intl.DateTimeFormat("fr-FR", { month: "long", year: "numeric" });
-const dayFormat = new Intl.DateTimeFormat("fr-FR", { weekday: "long", day: "numeric", month: "long" });
-const dayMonthFormat = new Intl.DateTimeFormat("fr-FR", { day: "numeric", month: "long" });
-
 /** "Décembre 2026". */
 export function formatMonth(isoDate: string): string {
-  return capitalize(monthFormat.format(parseDay(isoDate)));
+  return capitalize(formatDate(parseDay(isoDate), { month: "long", year: "numeric" }));
 }
 
 /** "Dimanche 20 décembre". */
 export function formatDay(isoDate: string): string {
-  return capitalize(dayFormat.format(parseDay(isoDate)));
+  return capitalize(formatDate(parseDay(isoDate), { weekday: "long", day: "numeric", month: "long" }));
 }
 
 // --- Items ----------------------------------------------------------------
@@ -183,21 +182,22 @@ function eventCategory(type: AgendaEventType): AgendaCategory {
 function eventTitle(event: AgendaEvent): string {
   switch (event.type) {
     case "appointment":
-      if (event.purpose) return `Rendez-vous ${CARE_INFO[event.purpose].label.toLowerCase()}`;
-      return event.title ? `Rendez-vous : ${event.title}` : "Rendez-vous";
+      if (event.purpose) return t(APPOINTMENT_TITLES[event.purpose]);
+      return event.title ? t("Rendez-vous : {title}", { title: event.title }) : t("Rendez-vous");
     case "nails":
-      return "Ongles coupés";
+      return t("Ongles coupés");
     case "care":
-      return event.title ?? "Soin";
+      if (event.title === BRUSHING_TITLE) return t("Brossage");
+      return event.title ?? t("Soin");
     case "note":
-      return "Remarque";
+      return t("Remarque");
     case "weighing":
-      return event.value === null ? "Pesée" : `Pesée : ${formatWeight(event.value)}`;
+      return event.value === null ? t("Pesée") : t("Pesée : {weight}", { weight: formatWeight(event.value) });
     case "visit":
-      return "Visite chez le vétérinaire";
+      return t("Visite chez le vétérinaire");
     case "vaccine":
     case "deworming":
-      return `${CARE_INFO[event.type].label} fait`;
+      return t("{care} fait", { care: CARE_INFO[event.type].label });
   }
 }
 
@@ -234,7 +234,10 @@ function careItems(events: AgendaEvent[], today: string): AgendaItem[] {
         day: nextDate,
         category: "health" as const,
         planned: true,
-        title: `${CARE_INFO[kind].label} à prévoir vers le ${dayMonthFormat.format(parseDay(nextDate))}`,
+        title: t("{care} à prévoir vers le {date}", {
+          care: CARE_INFO[kind].label,
+          date: formatDate(parseDay(nextDate), { day: "numeric", month: "long" }),
+        }),
         time: null,
         detail: null,
         event: null,
@@ -255,9 +258,11 @@ function stockItems(foods: FoodStock[], today: string): AgendaItem[] {
         day: food.status.endDate ?? today,
         category: "stock" as const,
         planned: !empty,
-        title: empty ? `${food.label} : stock épuisé` : `${food.label} : fin du stock`,
+        title: empty
+          ? t("{food} : stock épuisé", { food: food.label })
+          : t("{food} : fin du stock", { food: food.label }),
         time: null,
-        detail: empty ? null : "Date estimée, réserve comprise",
+        detail: empty ? null : t("Date estimée, réserve comprise"),
         event: null,
       },
     ];
@@ -313,9 +318,9 @@ export function authorLabel(
   myUserId: string | undefined,
 ): string | null {
   if (!event.authorId) return null;
-  if (event.authorId === myUserId) return "Ajouté par toi";
+  if (event.authorId === myUserId) return t("Ajouté par toi");
   const name = firstNames.get(event.authorId);
-  return name ? `Ajouté par ${name}` : null;
+  return name ? t("Ajouté par {name}", { name }) : null;
 }
 
 // --- Accueil --------------------------------------------------------------
@@ -331,7 +336,10 @@ export function appointmentReminders(events: AgendaEvent[], today: string): { id
     .sort((a, b) => a.day.localeCompare(b.day) || a.time.localeCompare(b.time))
     .map((event) => ({
       id: event.id,
-      text: `${eventTitle(event)}, ${event.day === today ? "aujourd'hui" : "demain"} à ${event.time}`,
+      text:
+        event.day === today
+          ? t("{event}, aujourd'hui à {time}", { event: eventTitle(event), time: event.time })
+          : t("{event}, demain à {time}", { event: eventTitle(event), time: event.time }),
     }));
 }
 

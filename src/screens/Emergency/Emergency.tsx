@@ -17,6 +17,7 @@ import {
 } from "../../lib/emergency";
 import { useNow } from "../../lib/useNow";
 import styles from "./Emergency.module.css";
+import { ownerName, t } from "../../lib/i18n";
 
 type State =
   | { status: "loading" }
@@ -50,9 +51,9 @@ export function Emergency() {
   return (
     <main className={styles.page}>
       <BackLink to="/" />
-      <h1 className={styles.title}>Urgence</h1>
+      <h1 className={styles.title}>{t("Urgence")}</h1>
 
-      {state.status === "loading" && <p className={styles.muted}>Chargement…</p>}
+      {state.status === "loading" && <p className={styles.muted}>{t("Chargement…")}</p>}
       {state.status === "error" && (
         <p className={styles.error} role="alert">
           {EMERGENCY_MESSAGES.loadFailed}
@@ -73,7 +74,7 @@ function EmergencyContent({ info, now }: { info: EmergencyInfo; now: Date }) {
   return (
     <>
       <section className={styles.card} aria-labelledby="vet-title">
-        <p className={styles.kicker}>Vétérinaire</p>
+        <p className={styles.kicker}>{t("Vétérinaire")}</p>
         {info.vetName ? (
           <h2 id="vet-title" className={styles.name}>
             {info.vetName}
@@ -94,8 +95,8 @@ function EmergencyContent({ info, now }: { info: EmergencyInfo; now: Date }) {
         {callHref && (
           <SlideToCall
             href={callHref}
-            label="Glisser pour appeler"
-            accessibleLabel={`Appeler ${info.vetName ?? "la vétérinaire"}`}
+            label={t("Glisser pour appeler")}
+            accessibleLabel={info.vetName ? t("Appeler {name}", { name: info.vetName }) : t("Appeler la vétérinaire")}
           />
         )}
       </section>
@@ -103,7 +104,7 @@ function EmergencyContent({ info, now }: { info: EmergencyInfo; now: Date }) {
       {directions && (
         <section className={styles.card} aria-labelledby="directions-title">
           <h2 id="directions-title" className={styles.cardTitle}>
-            Itinéraire
+            {t("Itinéraire")}
           </h2>
           <div className={styles.directions}>
             <a className={styles.mapLink} href={directions.google} target="_blank" rel="noopener noreferrer">
@@ -113,7 +114,7 @@ function EmergencyContent({ info, now }: { info: EmergencyInfo; now: Date }) {
               Waze
             </a>
             <a className={styles.mapLink} href={directions.apple} target="_blank" rel="noopener noreferrer">
-              Plans
+              {t("Plans")}
             </a>
           </div>
         </section>
@@ -121,18 +122,18 @@ function EmergencyContent({ info, now }: { info: EmergencyInfo; now: Date }) {
 
       <section className={styles.card} aria-labelledby="cat-title">
         <h2 id="cat-title" className={styles.cardTitle}>
-          Fiche de {info.catName}
+          {t("Fiche de {name}", { name: ownerName(info.catName) })}
         </h2>
         <dl className={styles.facts}>
           {info.breed && (
             <div className={styles.fact}>
-              <dt>Race</dt>
+              <dt>{t("Race")}</dt>
               <dd>{info.breed}</dd>
             </div>
           )}
           {ageLines && (
             <div className={styles.fact}>
-              <dt>Âge</dt>
+              <dt>{t("Âge")}</dt>
               <dd>
                 {ageLines.age && <span className={styles.value}>{ageLines.age}</span>}
                 <span className={styles.detail}>{ageLines.born}</span>
@@ -140,55 +141,56 @@ function EmergencyContent({ info, now }: { info: EmergencyInfo; now: Date }) {
             </div>
           )}
           <div className={styles.fact}>
-            <dt>Poids</dt>
+            <dt>{t("Poids")}</dt>
             <dd>
               {info.lastWeight ? (
                 <>
                   <span className={styles.value}>{formatWeight(info.lastWeight.kg)}</span>
-                  <span className={styles.detail}>pesée le {formatLongDate(info.lastWeight.on)}</span>
+                  <span className={styles.detail}>{t("pesée le {date}", { date: formatLongDate(info.lastWeight.on) })}</span>
                 </>
               ) : (
-                "Pas encore de pesée"
+                t("Pas encore de pesée")
               )}
             </dd>
           </div>
           {identity && (
             <div className={styles.fact}>
-              <dt>Identité</dt>
+              <dt>{t("Identité")}</dt>
               <dd>{identity}</dd>
             </div>
           )}
           <div className={styles.fact}>
-            <dt>Vaccins</dt>
+            <dt>{t("Vaccins")}</dt>
             <dd>
               {info.lastVaccine ? (
                 <>
-                  <span className={styles.value}>Dernier le {formatLongDate(info.lastVaccine.on)}</span>
+                  <span className={styles.value}>{t("Dernier le {date}", { date: formatLongDate(info.lastVaccine.on) })}</span>
                   {info.lastVaccine.nextDate && (
                     <span className={styles.detail}>
-                      Prochain rappel le {formatLongDate(info.lastVaccine.nextDate)}
+                      {t("Prochain rappel le {date}", { date: formatLongDate(info.lastVaccine.nextDate) })}
                     </span>
                   )}
                 </>
               ) : (
-                "Aucun vaccin enregistré"
+                t("Aucun vaccin enregistré")
               )}
             </dd>
           </div>
           <div className={styles.fact}>
-            <dt>Allergies</dt>
+            <dt>{t("Allergies")}</dt>
             <dd>{formatAllergies(info.allergies)}</dd>
           </div>
           <div className={styles.fact}>
-            <dt>Traitement</dt>
+            <dt>{t("Traitement")}</dt>
             <dd>
               {info.treatments.length === 0 ? (
-                "Aucun traitement en cours"
+                t("Aucun traitement en cours")
               ) : (
                 <ul className={styles.treatments}>
-                  {info.treatments.map((t) => (
-                    <li key={`${t.medication}-${t.endDate}`}>
-                      {t.medication}, {t.dose}, {t.schedule} (jusqu'au {formatLongDate(t.endDate)})
+                  {info.treatments.map((treatment) => (
+                    <li key={`${treatment.medication}-${treatment.endDate}`}>
+                      {treatment.medication}, {treatment.dose}, {treatment.schedule} (
+                      {t("jusqu'au {date}", { date: formatLongDate(treatment.endDate) })})
                     </li>
                   ))}
                 </ul>

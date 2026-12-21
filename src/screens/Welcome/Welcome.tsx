@@ -5,6 +5,7 @@ import { saveFirstName } from "../../lib/auth";
 import { FIRST_NAME_MAX_LENGTH, readFirstName } from "../../lib/firstName";
 import { useSession } from "../../lib/useSession";
 import styles from "./Welcome.module.css";
+import { t } from "../../lib/i18n";
 
 /** Asked once, right after the first login: "Comment tu t'appelles ?". */
 export function Welcome() {
@@ -31,7 +32,7 @@ export function Welcome() {
       <MayaIllustration />
       <form className={styles.card} onSubmit={handleSubmit}>
         <label className={styles.label} htmlFor="firstName">
-          Comment tu t'appelles ?
+          {t("Comment tu t'appelles ?")}
         </label>
         <input
           id="firstName"
@@ -46,7 +47,7 @@ export function Welcome() {
         />
         {error && <p className={styles.error}>{error}</p>}
         <button className={styles.primaryButton} type="submit" disabled={busy}>
-          {busy ? "Enregistrement…" : "Continuer"}
+          {busy ? t("Enregistrement…") : t("Continuer")}
         </button>
       </form>
     </main>

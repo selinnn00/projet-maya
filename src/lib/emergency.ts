@@ -5,6 +5,7 @@ import { CACHE_KEYS, readCache, writeCache } from "./cache";
 import { formatCatAge } from "./cat";
 import { toLocalDateString } from "./dateTime";
 import { supabase } from "./supabase";
+import { formatDate, formatNumber, t, translated } from "./i18n";
 
 export type ActiveTreatment = {
   medication: string;
@@ -31,11 +32,11 @@ export type EmergencyInfo = {
   treatments: ActiveTreatment[];
 };
 
-export const EMERGENCY_MESSAGES = {
+export const EMERGENCY_MESSAGES = translated({
   loadFailed: "Impossible de charger la page Urgence.",
   noAccess: "Tu n'as pas encore accès à Maya.",
   noVet: "Aucun vétérinaire enregistré.",
-} as const;
+});
 
 /**
  * Everything the Urgence page shows, or null if the user is not a member of any cat.
@@ -153,39 +154,38 @@ export function directionsLinks(address: string): { google: string; waze: string
   };
 }
 
-const weightFormat = new Intl.NumberFormat("fr-FR", { maximumFractionDigits: 2 });
-const longDateFormat = new Intl.DateTimeFormat("fr-FR", { day: "numeric", month: "long", year: "numeric" });
+const LONG_DATE = { day: "numeric", month: "long", year: "numeric" } as const;
 
 /** "3,6 kg". */
 export function formatWeight(kg: number): string {
-  return `${weightFormat.format(kg)}\u00a0kg`;
+  return `${formatNumber(kg, { maximumFractionDigits: 2 })}\u00a0kg`;
 }
 
 /** "12 août 2025", from a Date or a "YYYY-MM-DD" calendar date. */
 export function formatLongDate(value: Date | string): string {
   if (typeof value === "string") {
     const [year, month, day] = value.split("-").map(Number);
-    return longDateFormat.format(new Date(year, month - 1, day));
+    return formatDate(new Date(year, month - 1, day), LONG_DATE);
   }
-  return longDateFormat.format(value);
+  return formatDate(value, LONG_DATE);
 }
 
 /** Age on one line, birth date below: { age: "1 an", born: "née le 12 août 2025" }. */
 export function formatAgeLines(birthDate: string | null, now: Date): { age: string | null; born: string } | null {
   if (!birthDate) return null;
-  return { age: formatCatAge(birthDate, now), born: `née le ${formatLongDate(birthDate)}` };
+  return { age: formatCatAge(birthDate, now), born: t("née le {date}", { date: formatLongDate(birthDate) }) };
 }
 
 /** "Stérilisée · Pucée" (only what is filled in); null if neither is known. */
 export function formatIdentity(neutered: boolean | null, microchipped: boolean | null): string | null {
   const parts: string[] = [];
-  if (neutered !== null) parts.push(neutered ? "Stérilisée" : "Non stérilisée");
-  if (microchipped !== null) parts.push(microchipped ? "Pucée" : "Non pucée");
+  if (neutered !== null) parts.push(neutered ? t("Stérilisée") : t("Non stérilisée"));
+  if (microchipped !== null) parts.push(microchipped ? t("Pucée") : t("Non pucée"));
   return parts.length > 0 ? parts.join(" · ") : null;
 }
 
 /** The allergies as written, or "Aucune allergie connue". */
 export function formatAllergies(allergies: string | null): string {
   const text = allergies?.trim();
-  return text ? text : "Aucune allergie connue";
+  return text ? text : t("Aucune allergie connue");
 }

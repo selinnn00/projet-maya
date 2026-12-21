@@ -3,6 +3,7 @@ import { signOut } from "../../lib/auth";
 import { useMyCat } from "../../lib/useMyCat";
 import { useSession } from "../../lib/useSession";
 import styles from "./More.module.css";
+import { t } from "../../lib/i18n";
 
 /** "Plus" tab: Alimentation, Réglages, Membres (admin only), then sign out. */
 export function More() {
@@ -12,24 +13,24 @@ export function More() {
 
   return (
     <main className={styles.page}>
-      <h1 className={styles.title}>Plus</h1>
+      <h1 className={styles.title}>{t("Plus")}</h1>
 
       <nav className={styles.card}>
         <Link className={styles.row} viewTransition to="/feeding">
-          Alimentation <span className={styles.chevron}>›</span>
+          {t("Alimentation")} <span className={styles.chevron}>›</span>
         </Link>
         <Link className={styles.row} viewTransition to="/settings">
-          Réglages <span className={styles.chevron}>›</span>
+          {t("Réglages")} <span className={styles.chevron}>›</span>
         </Link>
         {isAdmin && (
           <Link className={styles.row} viewTransition to="/members">
-            Membres <span className={styles.chevron}>›</span>
+            {t("Membres")} <span className={styles.chevron}>›</span>
           </Link>
         )}
       </nav>
 
       <button className={styles.signOutButton} type="button" onClick={() => void signOut()}>
-        Se déconnecter
+        {t("Se déconnecter")}
       </button>
     </main>
   );

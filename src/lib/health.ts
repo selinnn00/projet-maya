@@ -6,6 +6,7 @@
 // out (an old date added for the record).
 
 import { daysBetween, toLocalDateString } from "./dateTime";
+import { formatDate, t, translated } from "./i18n";
 import { supabase } from "./supabase";
 
 export type CareKind = "vaccine" | "deworming";
@@ -13,8 +14,24 @@ export type CareKind = "vaccine" | "deworming";
 export const CARE_KINDS: readonly CareKind[] = ["vaccine", "deworming"];
 
 export const CARE_INFO: Readonly<Record<CareKind, { label: string; frequency: string; months: number }>> = {
-  vaccine: { label: "Vaccin", frequency: "Tous les ans", months: 12 },
-  deworming: { label: "Vermifuge", frequency: "Tous les 3 mois", months: 3 },
+  vaccine: {
+    get label() {
+      return t("Vaccin");
+    },
+    get frequency() {
+      return t("Tous les ans");
+    },
+    months: 12,
+  },
+  deworming: {
+    get label() {
+      return t("Vermifuge");
+    },
+    get frequency() {
+      return t("Tous les 3 mois");
+    },
+    months: 3,
+  },
 };
 
 /** A vaccine or deworming already done. */
@@ -43,7 +60,7 @@ export type CareStatus = {
 export const SOON_CARE_DAYS = 14;
 export const URGENT_CARE_DAYS = 3;
 
-export const HEALTH_MESSAGES = {
+export const HEALTH_MESSAGES = translated({
   loadFailed: "Impossible de charger le carnet de santé.",
   saveFailed: "Impossible d'enregistrer. Réessaie.",
   doneMissing: "Indique le jour où c'était fait.",
@@ -54,7 +71,7 @@ export const HEALTH_MESSAGES = {
   none: "Pas encore enregistré",
   noNext: "Pas prévu",
   noHistory: "Rien d'enregistré pour l'instant.",
-} as const;
+});
 
 /** "2026-12-21" plus some months, kept at the end of a shorter month: 31 Nov → 30 Nov. */
 export function addMonths(isoDate: string, months: number): string {
@@ -87,11 +104,11 @@ export function careStatus(records: CareRecord[], kind: CareKind, today: string)
 
 /** "Aujourd'hui", "Demain", "Dans 5 jours", "En retard d'1 jour", "En retard de 3 jours". */
 export function formatDue(daysLeft: number): string {
-  if (daysLeft === 0) return "Aujourd'hui";
-  if (daysLeft === 1) return "Demain";
-  if (daysLeft > 1) return `Dans ${daysLeft} jours`;
+  if (daysLeft === 0) return t("Aujourd'hui");
+  if (daysLeft === 1) return t("Demain");
+  if (daysLeft > 1) return t("Dans {days} jours", { days: daysLeft });
   const late = -daysLeft;
-  return late === 1 ? "En retard d'1 jour" : `En retard de ${late} jours`;
+  return late === 1 ? t("En retard d'1 jour") : t("En retard de {days} jours", { days: late });
 }
 
 /** The Accueil reminder, or null when the next date is more than 14 days away. */
@@ -99,20 +116,21 @@ export function careReminder(status: CareStatus): string | null {
   if (status.level === "ok" || status.daysLeft === null) return null;
   const label = CARE_INFO[status.kind].label;
   const { daysLeft } = status;
-  if (daysLeft === 0) return `${label} aujourd'hui`;
-  if (daysLeft === 1) return `${label} demain`;
-  if (daysLeft > 1) return `${label} dans ${daysLeft} jours`;
-  return `${label} en retard ${-daysLeft === 1 ? "d'1 jour" : `de ${-daysLeft} jours`}`;
+  if (daysLeft === 0) return t("{care} aujourd'hui", { care: label });
+  if (daysLeft === 1) return t("{care} demain", { care: label });
+  if (daysLeft > 1) return t("{care} dans {days} jours", { care: label, days: daysLeft });
+  return -daysLeft === 1
+    ? t("{care} en retard d'1 jour", { care: label })
+    : t("{care} en retard de {days} jours", { care: label, days: -daysLeft });
 }
-
-const dayMonth = new Intl.DateTimeFormat("fr-FR", { day: "numeric", month: "long" });
-const dayMonthYear = new Intl.DateTimeFormat("fr-FR", { day: "numeric", month: "short", year: "numeric" });
 
 /** "21 décembre" in the current year, "21 déc. 2025" otherwise. */
 export function formatCareDate(isoDate: string, today: string): string {
   const [year, month, day] = isoDate.split("-").map(Number);
   const date = new Date(year, month - 1, day);
-  return year === Number(today.slice(0, 4)) ? dayMonth.format(date) : dayMonthYear.format(date);
+  return year === Number(today.slice(0, 4))
+    ? formatDate(date, { day: "numeric", month: "long" })
+    : formatDate(date, { day: "numeric", month: "short", year: "numeric" });
 }
 
 /** A French error for the "Enregistrer" panel, or null. nextDate null: no next date planned. */

@@ -3,6 +3,7 @@
 // an unchecked meal changes nothing (no reminder, no effect on stock).
 
 import { supabase } from "./supabase";
+import { formatNumber, t, translated } from "./i18n";
 
 export type MealUnit = "g" | "pouch";
 
@@ -33,11 +34,11 @@ export type TodayMeal = ScheduledMeal & {
   } | null;
 };
 
-export const MEAL_MESSAGES = {
+export const MEAL_MESSAGES = translated({
   loadFailed: "Impossible de charger les repas.",
   saveFailed: "Impossible d'enregistrer. Réessaie.",
   none: "Aucun repas prévu pour l'instant.",
-} as const;
+});
 
 /** Local midnight of the given day and of the next one (the phone's "today"). */
 export function dayBounds(now: Date): { start: Date; end: Date } {
@@ -83,8 +84,6 @@ export function formatMealTime(timeOfDay: string): string {
   return timeOfDay.slice(0, 5);
 }
 
-const numberFormat = new Intl.NumberFormat("fr-FR", { maximumFractionDigits: 2 });
-
 const POUCH_FRACTIONS = new Map<number, string>([
   [0.25, "¼"],
   [0.5, "½"],
@@ -93,16 +92,17 @@ const POUCH_FRACTIONS = new Map<number, string>([
 
 /** "10 g", "¼ sachet", "½ sachet", "1 sachet", "2 sachets", "1,5 sachet". */
 export function formatQuantity(quantity: number, unit: MealUnit): string {
-  if (unit === "g") return `${numberFormat.format(quantity)} g`;
+  const amount = formatNumber(quantity, { maximumFractionDigits: 2 });
+  if (unit === "g") return `${amount} g`;
   const fraction = POUCH_FRACTIONS.get(quantity);
-  if (fraction) return `${fraction} sachet`;
-  return `${numberFormat.format(quantity)} sachet${quantity >= 2 ? "s" : ""}`;
+  if (fraction) return t("{amount} sachet", { amount: fraction });
+  return quantity >= 2 ? t("{amount} sachets", { amount }) : t("{amount} sachet", { amount });
 }
 
-const CATEGORY_LABELS: Readonly<Record<string, string>> = {
+const CATEGORY_LABELS: Readonly<Record<string, string>> = translated({
   kibble: "Croquettes",
   wet_food: "Pâtée",
-};
+});
 
 /** Short home screen name from the product category; the full product name otherwise. */
 export function mealLabel(category: string, productName: string): string {

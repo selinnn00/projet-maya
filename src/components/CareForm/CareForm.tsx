@@ -2,6 +2,7 @@ import { useState, type FormEvent } from "react";
 import { suggestNextDate, validateCare, type CareKind, type CareRecord } from "../../lib/health";
 import own from "./CareForm.module.css";
 import styles from "../StockForm/StockForm.module.css";
+import { t, type TextKey } from "../../lib/i18n";
 
 type Props = {
   kind: CareKind;
@@ -17,10 +18,10 @@ type Props = {
   onRemove?: () => Promise<string | null>;
 };
 
-const HINTS: Readonly<Record<CareKind, string>> = {
+const HINTS = {
   vaccine: "Proposée : 1 an après. Change-la si le vétérinaire a dit autre chose.",
   deworming: "Proposée : 3 mois après. Change-la si le vétérinaire a dit autre chose.",
-};
+} as const satisfies Record<CareKind, TextKey>;
 
 /**
  * "Enregistrer un vaccin / un vermifuge": the day, the next date (suggested, can be
@@ -70,7 +71,7 @@ export function CareForm({ kind, today, onSave, onDone, initial, onRemove }: Pro
   return (
     <form className={styles.form} onSubmit={(event) => void submit(event)} noValidate>
       <label className={styles.field}>
-        <span className={styles.label}>Fait le</span>
+        <span className={styles.label}>{t("Fait le")}</span>
         <input
           className={styles.input}
           type="date"
@@ -98,12 +99,12 @@ export function CareForm({ kind, today, onSave, onDone, initial, onRemove }: Pro
                 setError(null);
               }}
             />
-            Prévoir le prochain
+            {t("Prévoir le prochain")}
           </label>
 
           {planNext && (
             <label className={styles.field}>
-              <span className={styles.label}>Prochain</span>
+              <span className={styles.label}>{t("Prochain")}</span>
               <input
                 className={styles.input}
                 type="date"
@@ -114,14 +115,14 @@ export function CareForm({ kind, today, onSave, onDone, initial, onRemove }: Pro
                   setError(null);
                 }}
               />
-              <span className={styles.hint}>{HINTS[kind]}</span>
+              <span className={styles.hint}>{t(HINTS[kind])}</span>
             </label>
           )}
         </>
       )}
 
       <label className={styles.field}>
-        <span className={styles.label}>Remarque (facultatif)</span>
+        <span className={styles.label}>{t("Remarque (facultatif)")}</span>
         <input
           className={styles.input}
           type="text"
@@ -132,7 +133,7 @@ export function CareForm({ kind, today, onSave, onDone, initial, onRemove }: Pro
             setError(null);
           }}
         />
-        <span className={styles.hint}>{kind === "vaccine" ? "Le nom du vaccin…" : "Le nom du produit, la dose…"}</span>
+        <span className={styles.hint}>{kind === "vaccine" ? t("Le nom du vaccin…") : t("Le nom du produit, la dose…")}</span>
       </label>
 
       {error && (
@@ -142,12 +143,12 @@ export function CareForm({ kind, today, onSave, onDone, initial, onRemove }: Pro
       )}
 
       <button type="submit" className={styles.save} disabled={busy}>
-        Enregistrer
+        {t("Enregistrer")}
       </button>
 
       {onRemove && (
         <button type="button" className={own.remove} onClick={() => void remove()} disabled={busy}>
-          {confirmRemove ? "Confirmer la suppression" : "Supprimer"}
+          {confirmRemove ? t("Confirmer la suppression") : t("Supprimer")}
         </button>
       )}
     </form>

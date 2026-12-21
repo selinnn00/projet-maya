@@ -1,6 +1,7 @@
 import type { Session } from "@supabase/supabase-js";
 import { useSyncExternalStore } from "react";
 import { clearCache } from "./cache";
+import { readLanguage, setLanguage } from "./i18n";
 import { supabase } from "./supabase";
 
 type SessionState = {
@@ -18,6 +19,9 @@ let started = false;
 function setSession(session: Session | null) {
   // Another account (or none): forget the data kept for the previous one.
   if (state.session?.user.id !== session?.user.id) clearCache();
+  // The language chosen in Réglages, saved on the account (none chosen yet: keep the phone's).
+  const language = readLanguage(session?.user.user_metadata);
+  if (language) setLanguage(language);
   state = { session, loading: false };
   listeners.forEach((listener) => listener());
 }
