@@ -144,9 +144,20 @@ export function addressLines(address: string): string[] {
     .filter((part) => part.length > 0);
 }
 
-/** Directions to an address in Google Maps, Waze and Apple Plans. */
+/**
+ * The part of the address the map apps can find: from the street on. A name before it
+ * ("Cabinet SibVet, ...") makes them search for a place by that name instead, often elsewhere.
+ * The street is the first part with a number; without one, the whole address is kept.
+ */
+export function mapAddress(address: string): string {
+  const parts = addressLines(address);
+  const street = parts.findIndex((part) => /\d/.test(part));
+  return (street > 0 ? parts.slice(street) : parts).join(", ");
+}
+
+/** Directions to an address in Google Maps, Waze and Apple Plans (its name left out). */
 export function directionsLinks(address: string): { google: string; waze: string; apple: string } {
-  const query = encodeURIComponent(address);
+  const query = encodeURIComponent(mapAddress(address));
   return {
     google: `https://www.google.com/maps/dir/?api=1&destination=${query}`,
     waze: `https://waze.com/ul?q=${query}&navigate=yes`,
