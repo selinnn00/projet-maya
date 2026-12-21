@@ -267,4 +267,11 @@ export const tr = {
   "Écris ta remarque.": "Notunu yaz.",
   "Écris ton prénom.": "Adını yaz.",
   "Épuisé": "Bitti",
+  "Aucun soin pour l'instant.": "Henüz bakım yok.",
+  "Aucune pesée pour l'instant. Ajoute-en une depuis l'Agenda.": "Henüz tartı yok. Ajanda'dan ekleyebilirsin.",
+  "Courbe du poids": "Ağırlık grafiği",
+  "Filtrer": "Filtrele",
+  "Remarques": "Notlar",
+  "Tous": "Hepsi",
+  "Aucune remarque pour l'instant.": "Henüz not yok.",
 };

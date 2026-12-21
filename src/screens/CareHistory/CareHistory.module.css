@@ -1,0 +1,53 @@
+/* Full screen without the bottom nav: "‹ Retour" brings back to the Agenda. Cards and lines
+   come from Agenda.module.css. */
+.page {
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  padding: calc(env(safe-area-inset-top) + var(--space-4)) var(--space-4)
+    calc(env(safe-area-inset-bottom) + var(--space-6));
+}
+
+.title {
+  margin: 0;
+  font-size: 1.75rem;
+  font-weight: 800;
+  color: var(--color-primary-dark);
+}
+
+/* "Il y a 3 semaines", on the right of each care. */
+.since {
+  flex-shrink: 0;
+  color: var(--color-muted);
+  font-size: 0.875rem;
+  font-weight: 700;
+}
+
+/* Tous · Ongles · Brossage · … · Remarques: as many per row as fit. */
+.filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.filter {
+  min-height: 44px;
+  padding: 0 var(--space-4);
+  background: var(--color-surface);
+  border: 1.5px solid var(--color-border);
+  border-radius: 999px;
+  color: var(--color-primary-dark);
+  font-weight: 800;
+}
+
+.filter:active {
+  background: var(--color-bg);
+}
+
+.selected,
+.selected:active {
+  background: var(--color-primary);
+  border-color: var(--color-primary);
+  color: var(--color-on-primary);
+}

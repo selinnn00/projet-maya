@@ -150,24 +150,6 @@ export function sortHistory(records: CareRecord[]): CareRecord[] {
 
 // --- Database -------------------------------------------------------------
 
-/** Loads every vaccine and deworming of the cat. Throws on network errors. */
-export async function fetchCareRecords(catId: string): Promise<CareRecord[]> {
-  const events = await supabase
-    .from("event")
-    .select("id, type, occurred_at, next_date, note")
-    .eq("cat_id", catId)
-    .in("type", CARE_KINDS);
-  if (events.error) throw events.error;
-
-  return events.data.map((row) => ({
-    id: row.id,
-    kind: row.type === "vaccine" ? "vaccine" : "deworming",
-    doneOn: toLocalDateString(new Date(row.occurred_at)),
-    nextDate: row.next_date,
-    note: row.note,
-  }));
-}
-
 /** The columns the panel fills, as stored in event. */
 function careColumns(doneOn: string, nextDate: string | null, note: string) {
   const [year, month, day] = doneOn.split("-").map(Number);
@@ -208,15 +190,4 @@ export async function updateCare(
 export async function removeCare(id: string): Promise<string | null> {
   const { error } = await supabase.from("event").delete().eq("id", id);
   return error ? HEALTH_MESSAGES.saveFailed : null;
-}
-
-/** Calls onChange whenever an event changes on another phone. Returns the function that stops listening. */
-export function subscribeToHealth(catId: string, onChange: () => void): () => void {
-  const channel = supabase
-    .channel(`health-${catId}`)
-    .on("postgres_changes", { event: "*", schema: "public", table: "event" }, onChange)
-    .subscribe();
-  return () => {
-    void supabase.removeChannel(channel);
-  };
 }
