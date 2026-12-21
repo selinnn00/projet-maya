@@ -115,7 +115,8 @@
   filter: brightness(0.96);
 }
 
-/* "Vaccin dans 3 jours": 14 days before, leading to Santé; orange once the date is past. */
+/* "Rendez-vous vaccin, demain à 14:30", leading to Agenda, and
+   "Vaccin dans 3 jours": 14 days before, leading to Santé; orange once the date is past. */
 .care {
   display: flex;
   align-items: center;
