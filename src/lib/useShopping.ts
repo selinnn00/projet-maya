@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
+import { CACHE_KEYS, readCache, writeCache } from "./cache";
 import { dayBounds } from "./meals";
 import { buildShoppingList, fetchShoppingData, subscribeToShopping, type ShoppingEntry } from "./shopping";
 import { fetchFoodStocks, type FoodStock } from "./stock";
@@ -13,6 +14,7 @@ export type ShoppingState =
  * items come from the stock). Kept up to date: reloaded when someone changes the
  * list or the stock (Realtime), when the app comes back to the screen, and at
  * midnight, when yesterday's purchases leave the list.
+ * Coming back to a screen shows the last loaded data at once, then refreshes it.
  */
 export function useShopping(catId: string | undefined, myUserId: string | undefined, now: Date) {
   const dayStart = dayBounds(now).start.getTime();
@@ -28,6 +30,7 @@ export function useShopping(catId: string | undefined, myUserId: string | undefi
       .then(([foods, data]) => {
         if (cancelled) return;
         const entries = buildShoppingList(data.rows, foods, data.firstNames, myUserId, today);
+        writeCache(CACHE_KEYS.shopping(catId, dayStart), { foods, entries });
         setState({ status: "ready", foods, entries });
       })
       .catch(() => {
@@ -50,5 +53,11 @@ export function useShopping(catId: string | undefined, myUserId: string | undefi
     return () => document.removeEventListener("visibilitychange", onVisible);
   }, [reload]);
 
-  return { state, reload };
+  // Until this load is done, the last data loaded today (on any screen) is shown.
+  // The signed-in account is part of it ("Acheté par toi"): the cache is cleared when it changes.
+  const cached =
+    catId && state.status !== "ready"
+      ? readCache<{ foods: FoodStock[]; entries: ShoppingEntry[] }>(CACHE_KEYS.shopping(catId, dayStart))
+      : undefined;
+  return { state: cached ? ({ status: "ready", ...cached } as const) : state, reload };
 }

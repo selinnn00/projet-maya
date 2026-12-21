@@ -2,6 +2,7 @@ import { useEffect } from "react";
 import { Link } from "react-router";
 import { MayaIllustration } from "../../components/MayaIllustration/MayaIllustration";
 import { MealList } from "../../components/MealList/MealList";
+import { appointmentReminders, careRecords, hasAppointmentFor } from "../../lib/agenda";
 import { CAT_MESSAGES } from "../../lib/cat";
 import { formatClock, formatToday, toLocalDateString } from "../../lib/dateTime";
 import { prefetchEmergencyInfo } from "../../lib/emergency";
@@ -9,7 +10,7 @@ import { readFirstName } from "../../lib/firstName";
 import { formatGreeting } from "../../lib/greeting";
 import { CARE_KINDS, careReminder, careStatus } from "../../lib/health";
 import { countToBuy, outOfStockLabel, toBuyWords } from "../../lib/shopping";
-import { useHealth } from "../../lib/useHealth";
+import { useAgenda } from "../../lib/useAgenda";
 import { useMyCat } from "../../lib/useMyCat";
 import { useNow } from "../../lib/useNow";
 import { useSession } from "../../lib/useSession";
@@ -54,6 +55,25 @@ function PillIcon() {
   );
 }
 
+/** Calendar (line icon; drawing from Tabler Icons, MIT), before an appointment. */
+function CalendarIcon() {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      width="20"
+      height="20"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.8"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      <path d="M4 7a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2zM16 3v4M8 3v4M4 11h16" />
+    </svg>
+  );
+}
+
 /** Accueil: greeting, Maya for the time of day, stock and health reminders, today's meals. */
 export function Home() {
   const { session } = useSession();
@@ -65,12 +85,14 @@ export function Home() {
   const { state: shopping } = useShopping(catId, session?.user.id, now);
   const emptyFoods = shopping.status === "ready" ? shopping.foods.filter((food) => food.status.known && food.status.level === "empty") : [];
   const toBuy = shopping.status === "ready" ? countToBuy(shopping.entries) : 0;
-  const { state: health } = useHealth(catId);
+  const { state: agenda } = useAgenda(catId);
   const today = toLocalDateString(now);
-  const careReminders =
-    health.status === "ready"
-      ? CARE_KINDS.map((kind) => careStatus(health.records, kind, today)).filter((status) => careReminder(status))
-      : [];
+  const events = agenda.status === "ready" ? agenda.events : [];
+  const records = careRecords(events);
+  // An appointment booked for a care replaces its reminder: one line per subject.
+  const careReminders = CARE_KINDS.filter((kind) => !hasAppointmentFor(events, kind, today))
+    .map((kind) => careStatus(records, kind, today))
+    .filter((status) => careReminder(status));
 
   // Loads the Urgence page in advance, so it opens at once if it is ever needed.
   useEffect(() => {
@@ -107,6 +129,12 @@ export function Home() {
           {toBuyWords(toBuy)}
         </Link>
       )}
+      {appointmentReminders(events, today).map((reminder) => (
+        <Link key={reminder.id} className={styles.care} to="/agenda" viewTransition>
+          <CalendarIcon />
+          {reminder.text}
+        </Link>
+      ))}
       {careReminders.map((status) => (
         <Link
           key={status.kind}
