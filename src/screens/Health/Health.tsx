@@ -1,6 +1,9 @@
 import { useState } from "react";
 import { BottomSheet } from "../../components/BottomSheet/BottomSheet";
 import { CareForm } from "../../components/CareForm/CareForm";
+import { WeightChart } from "../../components/WeightChart/WeightChart";
+import { careRecords } from "../../lib/agenda";
+import { lastWeighing, weightCurve, type WeightPoint } from "../../lib/careHistory";
 import { CAT_MESSAGES } from "../../lib/cat";
 import { toLocalDateString } from "../../lib/dateTime";
 import {
@@ -18,7 +21,8 @@ import {
   type CareRecord,
   type CareStatus,
 } from "../../lib/health";
-import { useHealth } from "../../lib/useHealth";
+import { formatWeight } from "../../lib/emergency";
+import { useAgenda } from "../../lib/useAgenda";
 import { useMyCat } from "../../lib/useMyCat";
 import { useNow } from "../../lib/useNow";
 import styles from "./Health.module.css";
@@ -32,12 +36,14 @@ const RECORD_LABELS = {
 /** The open panel: a new vaccine or deworming, or a line of the history to edit. */
 type Panel = { mode: "new"; kind: CareKind } | { mode: "edit"; record: CareRecord } | null;
 
-/** Santé, part 1: vaccine and deworming (next date, last one), then the history. */
+/** Santé: vaccine and deworming (next date, last one), the weight curve, then the history. */
 export function Health() {
   const today = toLocalDateString(useNow());
   const myCat = useMyCat();
   const catId = myCat.status === "ready" ? myCat.cat?.id : undefined;
-  const { state, reload } = useHealth(catId);
+  // The same data as the Agenda (cached between screens): vaccines, dewormings and weighings.
+  const { state, reload } = useAgenda(catId);
+  const records = state.status === "ready" ? careRecords(state.events) : [];
   const [panel, setPanel] = useState<Panel>(null);
   const panelKind = panel ? (panel.mode === "new" ? panel.kind : panel.record.kind) : null;
 
@@ -64,13 +70,18 @@ export function Health() {
           {CARE_KINDS.map((kind) => (
             <CareCard
               key={kind}
-              status={careStatus(state.records, kind, today)}
+              status={careStatus(records, kind, today)}
               today={today}
               onRecord={() => setPanel({ mode: "new", kind })}
             />
           ))}
+          <WeightCard
+            last={lastWeighing(state.events)}
+            curve={weightCurve(state.events, today)}
+            today={today}
+          />
           <History
-            records={sortHistory(state.records)}
+            records={sortHistory(records)}
             today={today}
             onEdit={(record) => setPanel({ mode: "edit", record })}
           />
@@ -151,6 +162,30 @@ function CareCard({ status, today, onRecord }: CardProps) {
       <button type="button" className={styles.primary} onClick={onRecord}>
         {t(RECORD_LABELS[status.kind])}
       </button>
+    </section>
+  );
+}
+
+type WeightProps = { last: WeightPoint | null; curve: WeightPoint[]; today: string };
+
+/** The last weight in big, then its curve over 12 months (from 2 weighings). Weighings are added in the Agenda. */
+function WeightCard({ last, curve, today }: WeightProps) {
+  return (
+    <section className={styles.card} aria-labelledby="weight-title">
+      <h2 id="weight-title" className={styles.cardTitle}>
+        {t("Poids")}
+      </h2>
+      {last ? (
+        <>
+          <p className={styles.weight}>
+            <span className={styles.weightValue}>{formatWeight(last.kg)}</span>
+            <span className={styles.weightDate}>{formatCareDate(last.day, today)}</span>
+          </p>
+          {curve.length >= 2 && <WeightChart points={curve} today={today} />}
+        </>
+      ) : (
+        <p className={styles.muted}>{t("Aucune pesée pour l'instant. Ajoute-en une depuis l'Agenda.")}</p>
+      )}
     </section>
   );
 }

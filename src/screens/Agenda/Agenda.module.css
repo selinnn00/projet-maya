@@ -6,10 +6,11 @@
   padding: calc(env(safe-area-inset-top) + var(--space-4)) var(--space-4) var(--space-6);
 }
 
+/* Title, "Aujourd'hui", notepad, paw and "+" must fit on one line of an iPhone. */
 .header {
   display: flex;
   align-items: center;
-  gap: var(--space-2);
+  gap: var(--space-1);
   min-height: 44px;
 }
 
@@ -22,8 +23,9 @@
 }
 
 .todayButton {
-  min-height: 44px;
-  padding: 0 var(--space-3);
+  min-height: 40px;
+  padding: 0 var(--space-2);
+  font-size: 0.875rem;
   background: var(--color-surface);
   border: 1.5px solid var(--color-border);
   border-radius: 999px;
@@ -32,6 +34,23 @@
 }
 
 .todayButton:active {
+  background: var(--color-bg);
+}
+
+/* The notepad (Remarques) and the paw (Historique of cares), left of "+": a bit smaller than it. */
+.history {
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  background: var(--color-surface);
+  border: 1.5px solid var(--color-border);
+  border-radius: 999px;
+  color: var(--color-primary-dark);
+}
+
+.history:active {
   background: var(--color-bg);
 }
 

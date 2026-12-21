@@ -73,6 +73,16 @@ export function Agenda() {
           </button>
         )}
         {catId && (
+          <Link className={styles.history} to="/agenda/notes" viewTransition aria-label={t("Remarques")}>
+            <NotepadIcon />
+          </Link>
+        )}
+        {catId && (
+          <Link className={styles.history} to="/agenda/history" viewTransition aria-label={t("Historique")}>
+            <PawIcon />
+          </Link>
+        )}
+        {catId && (
           <button type="button" className={styles.add} onClick={() => setPanel({ mode: "new" })} aria-label={t("Ajouter")}>
             +
           </button>
@@ -148,6 +158,39 @@ export function Agenda() {
         )}
       </BottomSheet>
     </main>
+  );
+}
+
+/** A cat's paw: four toes above a pad. */
+function PawIcon() {
+  return (
+    <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true">
+      <ellipse cx="5" cy="10" rx="2.2" ry="2.8" />
+      <ellipse cx="9.3" cy="5.6" rx="2.2" ry="2.9" />
+      <ellipse cx="14.7" cy="5.6" rx="2.2" ry="2.9" />
+      <ellipse cx="19" cy="10" rx="2.2" ry="2.8" />
+      <path d="M12 11c-3 0-6.5 4-6.5 6.6 0 1.9 1.5 2.6 3 2.6 1.4 0 2.3-.8 3.5-.8s2.1.8 3.5.8c1.5 0 3-.7 3-2.6C18.5 15 15 11 12 11z" />
+    </svg>
+  );
+}
+
+/** A notepad: a sheet with lines and a spiral on top. */
+function NotepadIcon() {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      width="20"
+      height="20"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      <rect x="5" y="4" width="14" height="17" rx="2.5" />
+      <path d="M9 2.5v3M12 2.5v3M15 2.5v3M8.5 11h7M8.5 15h5" />
+    </svg>
   );
 }
 

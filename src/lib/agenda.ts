@@ -47,7 +47,7 @@ export const CARE_CHOICE_LABELS: Readonly<Record<CareChoice, string>> = translat
 });
 
 /** Saved as is in the database (in French), translated when shown. */
-const BRUSHING_TITLE = "Brossage";
+export const BRUSHING_TITLE = "Brossage";
 
 const APPOINTMENT_TITLES = {
   vaccine: "Rendez-vous vaccin",
@@ -179,7 +179,8 @@ function eventCategory(type: AgendaEventType): AgendaCategory {
   return type;
 }
 
-function eventTitle(event: AgendaEvent): string {
+/** The title of an event's line, e.g. "Ongles coupés", "Rendez-vous : contrôle". */
+export function eventTitle(event: AgendaEvent): string {
   switch (event.type) {
     case "appointment":
       if (event.purpose) return t(APPOINTMENT_TITLES[event.purpose]);

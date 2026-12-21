@@ -3,6 +3,7 @@ import { Navigate, createBrowserRouter } from "react-router";
 import { AppLayout } from "./components/AppLayout/AppLayout";
 import { RequireSession } from "./components/RequireSession/RequireSession";
 import { Agenda } from "./screens/Agenda/Agenda";
+import { CareHistory } from "./screens/CareHistory/CareHistory";
 import { ComingSoon } from "./screens/ComingSoon/ComingSoon";
 import { Emergency } from "./screens/Emergency/Emergency";
 import { Feeding } from "./screens/Feeding/Feeding";
@@ -42,6 +43,8 @@ export const router = createBrowserRouter([
   },
   // Screens without the tab bar, with a back link.
   { path: "/emergency", element: signedIn(<Emergency />) },
+  { path: "/agenda/history", element: signedIn(<CareHistory list="cares" />) },
+  { path: "/agenda/notes", element: signedIn(<CareHistory list="notes" />) },
   { path: "/feeding", element: signedIn(<Feeding />) },
   { path: "/settings", element: signedIn(<Settings />) },
   { path: "/members", element: signedIn(<ComingSoon title="Membres" backTo="/more" />) },
