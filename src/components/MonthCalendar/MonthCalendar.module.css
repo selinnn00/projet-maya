@@ -1,0 +1,143 @@
+/* Same card as on the other screens: white, thin pink border. */
+.card {
+  padding: var(--space-3) var(--space-2);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+}
+
+.header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.month {
+  margin: 0;
+  color: var(--color-primary-dark);
+  font-size: 1.125rem;
+  font-weight: 800;
+}
+
+.arrow {
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  background: none;
+  border: none;
+  border-radius: 999px;
+  color: var(--color-primary-dark);
+  font-size: 1.75rem;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.arrow:active {
+  background: var(--color-bg);
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+}
+
+.weekday {
+  padding: var(--space-1) 0;
+  color: var(--color-muted-rose);
+  font-size: 0.8125rem;
+  font-weight: 700;
+  text-align: center;
+}
+
+.day {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  min-width: 0;
+  min-height: 48px;
+  padding: 2px 0;
+  background: none;
+  border: none;
+  border-radius: var(--radius-sm);
+  font-variant-numeric: tabular-nums;
+}
+
+.day:active {
+  background: var(--color-bg);
+}
+
+.number {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border: 1.5px solid transparent;
+  border-radius: 999px;
+  font-weight: 700;
+}
+
+.outside {
+  color: var(--color-muted);
+  opacity: 0.55;
+}
+
+.today .number {
+  border-color: var(--color-primary);
+  color: var(--color-primary-dark);
+  font-weight: 800;
+}
+
+.selected {
+  opacity: 1;
+}
+
+.selected .number {
+  background: var(--color-primary);
+  border-color: var(--color-primary);
+  color: var(--color-on-primary);
+  font-weight: 800;
+}
+
+.dots {
+  display: flex;
+  gap: 2px;
+  height: 8px;
+}
+
+.dot {
+  flex-shrink: 0;
+  width: 8px;
+  height: 8px;
+  background: var(--dot-color);
+  border: 2px solid var(--dot-color);
+  border-radius: 999px;
+}
+
+.planned {
+  background: transparent;
+}
+
+.appointment {
+  --dot-color: var(--color-dot-appointment);
+}
+
+.health {
+  --dot-color: var(--color-dot-health);
+}
+
+.stock {
+  --dot-color: var(--color-dot-stock);
+}
+
+.care {
+  --dot-color: var(--color-dot-care);
+}
+
+.weighing {
+  --dot-color: var(--color-dot-weighing);
+}
+
+.note {
+  --dot-color: var(--color-dot-note);
+}

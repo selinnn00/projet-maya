@@ -72,6 +72,8 @@ export type Database = {
           next_date: string | null
           note: string | null
           occurred_at: string
+          purpose: string | null
+          title: string | null
           type: string
           value: number | null
         }
@@ -84,6 +86,8 @@ export type Database = {
           next_date?: string | null
           note?: string | null
           occurred_at?: string
+          purpose?: string | null
+          title?: string | null
           type: string
           value?: number | null
         }
@@ -95,6 +99,8 @@ export type Database = {
           next_date?: string | null
           note?: string | null
           occurred_at?: string
+          purpose?: string | null
+          title?: string | null
           type?: string
           value?: number | null
         }

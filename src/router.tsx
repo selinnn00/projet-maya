@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 import { Navigate, createBrowserRouter } from "react-router";
 import { AppLayout } from "./components/AppLayout/AppLayout";
 import { RequireSession } from "./components/RequireSession/RequireSession";
+import { Agenda } from "./screens/Agenda/Agenda";
 import { ComingSoon } from "./screens/ComingSoon/ComingSoon";
 import { Emergency } from "./screens/Emergency/Emergency";
 import { Feeding } from "./screens/Feeding/Feeding";
@@ -32,7 +33,7 @@ export const router = createBrowserRouter([
     element: signedIn(<AppLayout />),
     children: [
       { index: true, element: <Home /> },
-      { path: "agenda", element: <ComingSoon title="Agenda" /> },
+      { path: "agenda", element: <Agenda /> },
       { path: "stock", element: <Stock /> },
       { path: "health", element: <Health /> },
       { path: "more", element: <More /> },

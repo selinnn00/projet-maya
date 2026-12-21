@@ -30,4 +30,6 @@ export const CACHE_KEYS = {
   myCat: "my-cat",
   emergency: "emergency",
   todayMeals: (catId: string, dayStart: number) => `meals:${catId}:${dayStart}`,
+  agenda: (catId: string) => `agenda:${catId}`,
+  shopping: (catId: string, dayStart: number) => `shopping:${catId}:${dayStart}`,
 } as const;

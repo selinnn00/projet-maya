@@ -1,0 +1,27 @@
+/* What to add: four choices of the same size, two per line. */
+.kinds {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: var(--space-2);
+}
+
+/* Vaccin / Vermifuge / Autre, and Ongles / Brossage / Autre. */
+.three {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: var(--space-2);
+}
+
+/* Day and time side by side; the day takes the whole line when alone. */
+.when {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  gap: var(--space-3);
+}
+
+.note {
+  padding: var(--space-3);
+  line-height: 1.4;
+  resize: vertical;
+}

@@ -20,6 +20,13 @@
   --color-urgent: #e07b39;
   --color-urgent-bg: #fde9db;
   --color-urgent-text: #9a4a14;
+  /* Agenda dots, one color per kind of event. */
+  --color-dot-appointment: #d9708f;
+  --color-dot-health: #4f9d78;
+  --color-dot-stock: #e07b39;
+  --color-dot-care: #8a6fc2;
+  --color-dot-weighing: #4a8fc7;
+  --color-dot-note: #8a8a8a;
 
   --radius-sm: 12px;
   --radius-md: 16px;
